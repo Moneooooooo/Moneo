@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classement | Moneo</title>
+<meta name="description" content="Le classement Moneo : compare ton portefeuille virtuel à celui des autres sur la semaine, le mois ou la saison, avec un score qui récompense la gestion du risque.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="container-app">
+  <div class="lb-head">
+    <div class="stack-sm" style="gap:10px"><h1>Classement</h1><p class="sub" style="font-size:17px;max-width:620px">Chaque mois, les trois premiers gagnent une récompense. Tout se joue en pourcentage : le capital que tu ajoutes ne compte pas comme un gain.</p></div>
+    <div class="lb-controls">
+      <div class="seg-flat" id="scope" role="tablist" aria-label="Joueurs" style="background:var(--card)"><button type="button" data-s="all" class="active">Tout le monde</button><button type="button" data-s="friends">Mes amis</button></div>
+      <div class="seg-flat" id="periods" role="tablist" aria-label="Période" style="background:var(--card)"></div>
+      <div class="seg-flat" id="metrics" role="tablist" aria-label="Critère" style="background:var(--card)"><button type="button" data-m="score" class="active">Score Moneo</button><button type="button" data-m="perf">Performance</button></div>
+    </div>
+  </div>
+
+  <div class="lb-grid">
+    <div class="stack">
+      <div class="card card-pad stack" style="gap:20px">
+        <div class="row-between wrap"><h2 class="h-panel" id="period-label"></h2><span class="small muted-2" id="count"></span></div>
+        <div class="comp" id="comp" hidden></div>
+        <div class="podium" id="podium"></div>
+      </div>
+      <div class="card lb-table" style="padding:12px 28px 16px">
+        <div class="table-head" id="thead"><span class="center">#</span><span>Joueur</span><span class="hide-m">Portefeuille</span><span class="right hide-m">Perf.</span><span class="right hide-m">Pire baisse</span><span class="right">Score</span></div>
+        <div id="rows"><div class="empty">Chargement</div></div>
+      </div>
+    </div>
+
+    <aside class="stack lb-me-card">
+      <div class="card-dark" style="padding:26px;display:flex;flex-direction:column;gap:18px" id="me-card">
+        <span class="small" style="font-weight:600;opacity:.75">Ta position</span>
+        <div class="row" style="gap:16px;align-items:flex-end"><span style="font-family:var(--display);font-size:64px;font-weight:700;letter-spacing:-.05em;line-height:.9" id="me-rank"></span><span class="stack-sm" style="gap:2px;padding-bottom:6px"><span id="me-of" style="opacity:.75;font-size:14px"></span><b id="me-score" style="font-size:17px"></b></span></div>
+        <div class="grid-2" style="gap:10px">
+          <div class="countdown" style="flex-direction:column;gap:0"><div><b id="me-perf"></b><span>performance</span></div></div>
+          <div class="countdown" style="flex-direction:column;gap:0"><div><b id="me-dd"></b><span>pire baisse</span></div></div>
+        </div>
+        <div class="stack-sm" style="gap:8px" id="cd-wrap"><span class="small" style="opacity:.75">Fin de la période dans</span><div class="countdown" id="countdown"></div></div>
+        <p style="font-size:15px;line-height:1.5;opacity:.9" id="me-hint"></p>
+        <a class="btn btn-ivory liquid" style="align-self:flex-start" href="trade.html" id="me-cta">Passer une opération</a>
+      </div>
+
+      <div class="card card-pad invite-card" id="invite-card"></div>
+
+      <div class="card card-pad stack" style="gap:12px">
+        <h3 class="h-row">Comment on calcule</h3>
+        <div class="formula">Score Moneo = Performance − ½ × Pire baisse</div>
+        <p class="small muted">Si tu finis à +12 % après avoir chuté de 30 %, ton score est de 12 − 15 = <b>−3</b>. Si tu finis à +6 % avec une chute de 4 %, il est de <b>+4</b>.</p>
+        <p class="small muted">La pire baisse, c'est la plus forte chute de ton portefeuille pendant la période. <a class="link" href="lecon.html?c=diversifier">Comment la limiter</a></p>
+      </div>
+
+
+    </aside>
+  </div>
+</main>
+<div id="footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/market.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/leaderboard.js"></script>
+<script>
+(async function () {
+  const U = MoneoUI, S = MoneoStore, M = MoneoMarket, LB = MoneoLeaderboard;
+  if (!U.requireAuth()) return;
+  U.header('classement'); U.footer();
+  const $ = id => document.getElementById(id);
+  let period = new URLSearchParams(location.search).get('p') || 'month', metric = 'score', scope = 'all', res = null, cdTimer;
+  $('invite-card').innerHTML = U.inviteHTML();
+
+  $('periods').innerHTML = LB.PERIODS.map(([k, l]) => `<button type="button" data-p="${k}" class="${k === period ? 'active' : ''}">${l}</button>`).join('');
+  const num = (v, unit = '') => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + unit;
+  const mainVal = r => metric === 'perf' ? U.pct(r.perf) : num(r.score, ' pts');
+  const av = (r, size = 38) => `<span class="lb-av" style="width:${size}px;height:${size}px;background:${r.color}">${U.esc(r.initials)}</span>`;
+
+  function draw() {
+    if (!res) return;
+    const { bounds } = res, prizes = LB.rewards();
+    /* Entre amis : on ne garde que toi et les comptes liés par un lien d'invitation, et on renumérote */
+    const rows = scope === 'friends' ? res.rows.filter(r => r.me || r.friend).map((r, i) => ({ ...r, rank: i + 1 })) : res.rows;
+    const me = rows.find(r => r.me), active = rows.filter(r => r.active);
+    const comp = period === 'month' && scope === 'all';
+    $('comp').hidden = !comp;
+    if (comp) $('comp').innerHTML = `<div class="comp-head"><b>Compétition de ${U.esc(bounds.label)}</b><span>Les trois premiers du classement à la fin du mois gagnent une récompense.</span></div>${prizes.some(Boolean) ? `<div class="comp-prizes">${prizes.map((p, i) => p ? `<div><span class="medal" style="background:${['#E2C162', '#C9CCD1', '#C99A6B'][i]}">${i + 1}</span><span>${U.esc(p)}</span></div>` : '').join('')}</div>` : ''}`;
+    $('period-label').textContent = bounds.label.charAt(0).toUpperCase() + bounds.label.slice(1);
+    $('count').textContent = `${active.length} participant${active.length > 1 ? 's' : ''}`;
+    // Podium : 2e, 1er, 3e
+    const top = active.slice(0, 3), order = [top[1], top[0], top[2]], heights = [110, 150, 88], medals = ['#C9CCD1', '#E2C162', '#C99A6B'], ranks = [2, 1, 3];
+    $('podium').innerHTML = order.map((r, i) => r ? `<div class="podium-col">
+        <div class="who"><span class="podium-av" style="background:${r.color}">${U.esc(r.initials)}<span class="medal" style="background:${medals[i]}">${ranks[i]}</span></span><b>${U.esc(r.name)}${r.me ? ' (toi)' : ''}</b><span class="tiny muted-2">${U.esc(r.tag)}</span></div>
+        <div class="podium-step ${i === 1 ? 'liquid' : 'glass'}" style="height:${heights[i]}px;${i === 1 ? 'color:var(--bg)' : ''}"><span class="v">${mainVal(r)}</span><span class="k">${metric === 'perf' ? 'performance' : 'Score Moneo'}</span></div>
+      </div>` : '<div></div>').join('');
+    // Tableau
+    $('rows').innerHTML = rows.map(r => `<div class="table-row lb-row ${r.me ? 'me' : ''}" ${r.active ? '' : 'style="opacity:.55"'}>
+        <span class="lb-rank">${r.active ? r.rank : ''}</span>
+        <span class="row" style="min-width:0">${av(r)}<span class="stack-sm" style="gap:1px;min-width:0"><span class="row" style="gap:6px"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${U.esc(r.name)}</b>${r.me ? '<span class="lb-tag me">Toi</span>' : r.demo ? '<span class="lb-tag">Démo</span>' : ''}</span><span class="tiny muted-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.active ? U.esc(r.tag) : 'Pas encore d\'opération'}</span></span></span>
+        <span class="lb-icons hide-m">${r.top.map(c => M.iconHTML(c, 26)).join('') || '<span class="tiny muted-3">Liquidités</span>'}</span>
+        <span class="right num hide-m" style="font-weight:600;color:${r.perf >= 0 ? 'var(--green)' : 'var(--red)'}">${U.pct(r.perf)}</span>
+        <span class="right num hide-m muted">${r.dd ? '−' + U.share(r.dd, 1) : '0 %'}</span>
+        <span class="right num" style="font-weight:700">${mainVal(r)}</span>
+      </div>`).join('');
+    // Ta position
+    if (me) {
+      $('me-rank').textContent = me.active ? me.rank + (me.rank === 1 ? 'er' : 'e') : '';
+      $('me-of').textContent = me.active ? `sur ${active.length} participants` : 'hors classement';
+      $('me-score').textContent = me.active ? num(me.score, ' pts') : '';
+      $('me-perf').textContent = U.pct(me.perf); $('me-dd').textContent = me.dd ? '−' + U.share(me.dd, 1) : '0 %';
+      const ahead = active[me.rank - 2];
+      $('me-hint').textContent = !me.active ? 'Passe ta première opération pour apparaître dans le classement.'
+        : comp && me.rank <= 3 && prizes[me.rank - 1] ? `Tu es sur le podium. Si tu y restes jusqu'à la fin du mois, tu gagnes : ${prizes[me.rank - 1]}.`
+        : me.rank === 1 ? 'Tu es en tête. Surveille ta pire baisse, c\'est elle qui coûte des points.'
+        : `Encore ${(ahead[metric] - me[metric]).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} ${metric === 'perf' ? 'points' : 'pts'} pour passer devant ${ahead.name.replace(/\.$/, '')}.${me.dd > 0.08 ? ' Ton portefeuille chute fort par moments : le diversifier t\'aiderait.' : ''}`;
+      $('me-cta').textContent = me.active ? 'Ajuster mon portefeuille' : 'Passer ma première opération';
+    }
+    if (scope === 'friends' && rows.length < 2) $('rows').insertAdjacentHTML('beforeend', '<div class="empty">Aucun ami ici pour le moment. Envoie ton lien d\'invitation, ils apparaîtront dans ce classement dès leur inscription.</div>');
+    // Compte à rebours
+    clearInterval(cdTimer);
+    const tick = () => { const r = LB.remaining(bounds); $('cd-wrap').hidden = !r; if (r) $('countdown').innerHTML = [['d', 'jours'], ['h', 'heures'], ['m', 'minutes']].map(([k, l]) => `<div><b>${r[k]}</b><span>${l}</span></div>`).join(''); };
+    tick(); cdTimer = setInterval(tick, 30e3);
+  }
+
+  async function load() {
+    $('rows').innerHTML = '<div class="empty">Chargement</div>';
+    try { res = await LB.compute(period, metric); draw(); }
+    catch (e) { console.error(e); $('rows').innerHTML = '<div class="empty">Impossible de charger le classement. Réessaie dans un instant.</div>'; }
+  }
+  $('periods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === period) return; period = b.dataset.p; $('periods').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); history.replaceState(null, '', '?p=' + period); load(); });
+  $('scope').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b || b.dataset.s === scope) return; scope = b.dataset.s; $('scope').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); draw(); });
+  $('metrics').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === metric) return; metric = b.dataset.m; $('metrics').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); if (res) { const k = metric === 'perf' ? 'perf' : 'score'; res.rows.sort((a, c) => (c.active - a.active) || c[k] - a[k]); res.rows.forEach((r, i) => { r.rank = i + 1; }); draw(); } });
+  load();
+})();
+</script>
+</body>
+</html>

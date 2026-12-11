@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connexion | Moneo</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<main class="auth">
+  <div class="auth-left">
+    <div id="brand"></div>
+    <div class="auth-center">
+      <div class="auth-form">
+        <div class="tabs" role="tablist">
+          <button type="button" id="tab-login" class="active" role="tab">Connexion</button>
+          <button type="button" id="tab-signup" role="tab">Créer un compte</button>
+        </div>
+
+        <form id="form-login" class="stack" style="gap:20px" novalidate>
+          <div class="stack-sm"><h1 class="display-sm">Content de te revoir.</h1><p class="sub" style="font-size:16px">Connecte-toi pour reprendre ton parcours.</p></div>
+          <label class="field">E-mail<input type="email" name="email" autocomplete="email" placeholder="ton@email.fr" required></label>
+          <label class="field"><span class="label-row">Mot de passe<a class="link" href="#" onclick="return false" style="font-weight:500">Mot de passe oublié ?</a></span><input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required></label>
+          <p class="field-error" id="err-login" hidden></p>
+          <button class="btn btn-dark btn-block liquid" type="submit">Se connecter</button>
+        </form>
+
+        <form id="form-signup" class="stack" style="gap:18px" hidden novalidate>
+          <div class="stack-sm"><h1 class="display-sm">Crée ton compte.</h1><p class="sub" style="font-size:16px" id="signup-sub">L'offre gratuite comprend 3 chapitres, le simulateur et 2 questions par jour à Moneo IA.</p></div>
+          <div class="grid-2" style="gap:12px">
+            <label class="field">Prénom<input type="text" name="firstName" autocomplete="given-name" placeholder="Ton prénom" required></label>
+            <label class="field">Nom<input type="text" name="lastName" autocomplete="family-name" placeholder="Ton nom"></label>
+          </div>
+          <label class="field">Date de naissance<input type="date" name="birth" autocomplete="bday"></label>
+          <label class="field">E-mail<input type="email" name="email" autocomplete="email" placeholder="ton@email.fr" required></label>
+          <label class="field">Mot de passe<input type="password" name="password" autocomplete="new-password" placeholder="8 caractères minimum" required minlength="8"></label>
+          <div class="stack-sm"><span class="small" style="font-weight:600">Où en es-tu ?</span><div class="choice-row" id="levels"></div></div>
+          <p class="field-error" id="err-signup" hidden></p>
+          <button class="btn btn-dark btn-block liquid" type="submit">Créer mon compte</button>
+          <p class="note">En continuant, tu acceptes les CGU et la politique de confidentialité.</p>
+        </form>
+
+      </div>
+    </div>
+  </div>
+  <aside class="auth-right" aria-hidden="true">
+    <div class="logo-fallback" id="auth-fallback"></div>
+    <canvas id="auth-canvas"></canvas>
+    <div class="caption"><h2 class="display-sm balance">Ton parcours reprend là où tu l'as laissé.</h2><p>Tes cours, ton portefeuille et tes discussions t'attendent.</p></div>
+  </aside>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/market.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/moneo3d.js"></script>
+<script>
+(function () {
+  const U = MoneoUI, S = MoneoStore, D = MoneoData;
+  const params = new URLSearchParams(location.search);
+  const next = /^[a-z]+\.html([?#].*)?$/i.test(params.get('next') || '') ? params.get('next') : 'dashboard.html'; // seulement une page du site
+  if (S.user()) { location.replace(next); return; }
+
+  document.getElementById('brand').innerHTML = U.brand('index.html');
+  document.getElementById('auth-fallback').innerHTML = U.logoLight(220);
+  U.mount3D(document.getElementById('auth-canvas'), { dark: true });
+
+  // Onglets
+  const tabL = document.getElementById('tab-login'), tabS = document.getElementById('tab-signup'), fL = document.getElementById('form-login'), fS = document.getElementById('form-signup');
+  function mode(m) { const l = m === 'login'; tabL.classList.toggle('active', l); tabS.classList.toggle('active', !l); fL.hidden = !l; fS.hidden = l; }
+  tabL.onclick = () => mode('login'); tabS.onclick = () => mode('signup');
+  mode(params.get('mode') === 'signup' ? 'signup' : 'login');
+  /* Arrivée par un lien d'invitation */
+  if (/^[A-Za-z0-9]{6,12}$/.test(params.get('ref') || '')) { const sub = document.getElementById('signup-sub'); if (sub) sub.textContent = `Un ami t'a invité sur Moneo. Crée ton compte, tu reçois ${MoneoUI.capital()} fictifs et vous vous retrouvez dans le classement.`; }
+
+  // Niveau
+  let level = 0; const lv = document.getElementById('levels');
+  function drawLevels() { lv.innerHTML = D.LEVELS.map((l, i) => `<button type="button" class="choice ${i === level ? 'active' : ''}" data-i="${i}">${l}</button>`).join(''); }
+  lv.addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) { level = +b.dataset.i; drawLevels(); } }); drawLevels();
+
+  const showErr = (id, msg) => { const el = document.getElementById(id); el.textContent = msg; el.hidden = !msg; };
+  fL.addEventListener('submit', async e => {
+    e.preventDefault(); showErr('err-login', '');
+    const fd = new FormData(fL);
+    try { await S.login(fd.get('email'), fd.get('password')); location.href = next; } catch (err) { showErr('err-login', err.message); }
+  });
+  fS.addEventListener('submit', async e => {
+    e.preventDefault(); showErr('err-signup', '');
+    const fd = new FormData(fS);
+    try { const res = await S.signup({ firstName: fd.get('firstName'), lastName: fd.get('lastName'), email: fd.get('email'), birth: fd.get('birth'), password: fd.get('password'), level, ref: (params.get('ref') || '').toUpperCase() }); U.claimReferral(res); location.href = next; } catch (err) { showErr('err-signup', err.message); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moneo IA | Moneo</title>
+<meta name="description" content="Moneo IA : pose n'importe quelle question, sur l'argent, la plateforme, ton portefeuille ou tout autre sujet.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="container-app ia">
+  <aside class="ia-side" aria-label="Discussions">
+    <button type="button" class="btn btn-dark liquid" id="new-conv" style="justify-content:flex-start;padding:14px 20px">Nouvelle discussion</button>
+    <div class="mono" style="padding:8px 12px 0">Historique</div>
+    <nav class="ia-convs" id="convs"></nav>
+  </aside>
+
+  <section class="ia-main" aria-label="Moneo IA">
+    <div class="ia-head">
+      <div class="chat-ident"><span class="orb" id="orb"></span><span class="stack-sm" style="gap:2px"><span style="font-size:16px;font-weight:600" id="conv-title">Moneo IA</span><span class="tiny muted-2">Pose-lui n'importe quelle question</span></span></div>
+      <label class="ia-toggle"><span class="toggle on" id="pf-toggle" role="switch" aria-checked="true"><i></i></span>Tenir compte de mon portefeuille</label>
+    </div>
+    <div class="ia-log" id="log" aria-live="polite"></div>
+    <form class="ia-composer" id="form">
+      <div class="ia-box glass">
+        <textarea id="draft" rows="1" placeholder="Écris ta question" aria-label="Ta question"></textarea>
+        <button type="submit" class="ia-send btn-green liquid" aria-label="Envoyer">↑</button>
+      </div>
+      <p class="ia-quota" id="ai-left"></p>
+    </form>
+  </section>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/data/lexique.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/market.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/portfolio.js"></script>
+<script src="assets/js/leaderboard.js"></script>
+<script src="assets/js/assistant.js"></script>
+<script>
+(async function () {
+  const U = MoneoUI, S = MoneoStore, M = MoneoMarket, AI = MoneoAssistant;
+  if (!U.requireAuth()) return;
+  U.header('ia');
+  const user = S.user(), $ = id => document.getElementById(id);
+  $('orb').innerHTML = U.logo(18);
+  let usePf = true, typing = false, active = null, limitNote = false;
+  const drawQuota = () => { $('ai-left').innerHTML = U.aiQuotaHTML(); };
+  const marketReady = M.init().catch(() => null); // prix et liste d'actifs, sans bloquer l'affichage
+
+  const THEMES = [
+    ['Comprendre', ["C'est quoi un ETF ?", 'Quelle différence entre épargner et investir ?', 'Comment marchent les intérêts composés ?']],
+    ['Mon portefeuille', ['Analyse mon portefeuille', 'Est-ce que je suis bien diversifié ?', 'Une baisse, est-ce une perte ?']],
+    ['Les marchés', ['Pourquoi le Bitcoin a bougé ce mois-ci ?', "Qu'est-ce qui fait bouger le prix de l'or ?", 'Comment lire une bougie verte ?']],
+    ['Par où commencer', ['Par quoi commencer quand on débute ?', 'PEA ou compte-titres ?', 'Comment marche le classement ?']],
+  ];
+
+  /* ---------- Rendu ---------- */
+  function drawConvs() {
+    const list = S.convs();
+    $('convs').innerHTML = list.length ? list.map(c => `<button type="button" class="ia-conv ${c.id === active ? 'active' : ''}" data-id="${c.id}"><span class="t">${U.esc(c.title)}</span><span class="del" data-del="${c.id}" title="Supprimer" aria-label="Supprimer la discussion">×</span></button>`).join('') : '<p class="small muted-2" style="padding:8px 12px">Tes discussions apparaîtront ici.</p>';
+  }
+  function conv() { return S.convs().find(c => c.id === active); }
+  function drawLog() {
+    const c = conv(), log = $('log');
+    $('conv-title').textContent = c && c.msgs.length ? c.title : 'Moneo IA';
+    drawQuota();
+    if ((!c || !c.msgs.length) && !limitNote) {
+      log.innerHTML = `<div class="ia-empty">
+        <span class="orb-xl glass">${U.logo(34)}</span>
+        <div class="stack-sm" style="gap:10px;align-items:center"><h1 class="display-sm balance">Salut ${U.esc(user.firstName)}, de quoi veux-tu parler ?</h1><p class="sub" style="font-size:17px;max-width:560px">L'argent, un actif qui bouge, ton portefeuille, la plateforme ou tout autre sujet : demande.</p></div>
+        <div class="ia-themes">${THEMES.map(([t, qs]) => `<div class="ia-theme"><b>${t}</b>${qs.map(q => `<button type="button" data-q="${U.esc(q)}">${U.esc(q)}</button>`).join('')}</div>`).join('')}</div>
+      </div>`;
+      return;
+    }
+    log.innerHTML = (c ? c.msgs : []).map(m => m.role === 'user' ? `<div class="bubble bubble-user">${U.esc(m.text)}</div>` : `${m.ctx ? `<span class="ctx-note">${m.ctx}</span>` : ''}<div class="bubble bubble-ai">${m.html}</div>`).join('') + (limitNote ? `<div class="bubble bubble-ai">${U.aiLimitHTML()}</div>` : '') + (typing ? '<div class="bubble-typing" style="margin-left:44px">Moneo IA écrit</div>' : '');
+    log.scrollTop = log.scrollHeight;
+  }
+  /* ---------- Envoi ---------- */
+  async function send(text) {
+    text = (text || '').trim(); if (!text || typing) return;
+    if (S.aiLeft() <= 0) { U.premium('ia'); return; }
+    S.countAiQuestion(); limitNote = false;
+    if (!active || !conv()) active = S.newConv();
+    S.pushConv(active, { role: 'user', text }); typing = true; drawConvs(); drawLog();
+    await marketReady;
+    const ctx = await AI.contextFor(text, { portfolio: usePf });
+    const history = conv().msgs.slice(0, -1);
+    const { html } = await AI.ask(text, ctx, history);
+    const note = ctx.asset ? `${M.iconHTML(ctx.asset.coin, 16)} ${U.esc(ctx.asset.name)}, ${M.fmtPrice(ctx.last)}, ${U.pct(ctx.change || 0)} sur un mois` : '';
+    S.pushConv(active, { role: 'ai', html, ctx: note }); typing = false;
+    drawConvs(); drawLog();
+  }
+
+  /* ---------- Interactions ---------- */
+  const draft = $('draft');
+  const grow = () => { draft.style.height = 'auto'; draft.style.height = Math.min(180, draft.scrollHeight) + 'px'; };
+  draft.addEventListener('input', grow);
+  draft.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form').requestSubmit(); } });
+  $('form').addEventListener('submit', e => { e.preventDefault(); const v = draft.value; draft.value = ''; grow(); send(v); });
+  $('log').addEventListener('click', e => { if (e.target.closest('[data-premium]')) { U.premium('ia'); return; } const b = e.target.closest('[data-q]'); if (b) send(b.dataset.q); });
+  $('new-conv').addEventListener('click', () => { const empty = S.convs().find(c => !c.msgs.length); active = empty ? empty.id : S.newConv(); drawConvs(); drawLog(); draft.focus(); });
+  $('convs').addEventListener('click', e => {
+    const d = e.target.closest('[data-del]');
+    if (d) { e.stopPropagation(); if (confirm('Supprimer cette discussion ?')) { S.deleteConv(d.dataset.del); if (active === d.dataset.del) active = (S.convs()[0] || {}).id || null; drawConvs(); drawLog(); } return; }
+    const b = e.target.closest('[data-id]'); if (b) { active = b.dataset.id; drawConvs(); drawLog(); }
+  });
+  $('pf-toggle').parentElement.addEventListener('click', e => { e.preventDefault(); usePf = !usePf; $('pf-toggle').classList.toggle('on', usePf); $('pf-toggle').setAttribute('aria-checked', usePf); });
+
+  /* ---------- Démarrage ---------- */
+  const q = new URLSearchParams(location.search).get('q');
+  const last = S.convs()[0];
+  active = last && !q ? last.id : null;
+  drawConvs(); drawLog();
+  if (q) { history.replaceState(null, '', 'ia.html'); send(q); } else draft.focus();
+})();
+</script>
+</body>
+</html>

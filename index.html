@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moneo | Apprends, trade, défie tes potes</title>
+<meta name="description" content="Apprends à investir sans risquer ton argent : des cours de moins de 5 minutes, 10 000 € fictifs sur les vrais prix du marché et un classement pour défier tes amis.">
+<meta property="og:title" content="Moneo | Apprends, trade, défie tes potes">
+<meta property="og:description" content="Des cours de moins de 5 minutes, 10 000 € fictifs sur les vrais prix du marché et un classement pour défier tes amis.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body class="landing lx">
+<div class="lx-progress" aria-hidden="true"><i id="progress"></i></div>
+<div id="header"></div>
+
+<main>
+  <!-- 1. Hero -->
+  <section class="lx-hero dark" id="top">
+    <canvas class="lx-hero-chart" id="hero-chart" aria-hidden="true"></canvas>
+    <div class="lx-hero-glow" aria-hidden="true"></div>
+    <div class="container lx-hero-inner">
+      <h1 class="lx-title" data-split>
+        <span class="line">Apprends.</span>
+        <span class="line">Trade.</span>
+        <span class="line green">Défie tes potes.</span>
+      </h1>
+      <div class="lx-hero-bottom">
+        <p class="lx-lead" data-fade>Des cours de moins de 5 minutes, 10 000 € fictifs pour t'entraîner sur les vrais prix du marché, et un classement où les 3 meilleurs du mois sont récompensés.</p>
+        <div class="row wrap">
+          <a class="btn btn-dark btn-lg liquid" href="connexion.html?mode=signup" id="hero-cta">Essayer gratuitement</a>
+          <a class="lx-link light" href="#app">Voir l'app <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="lx-hero-logo" aria-hidden="true"><div class="logo-fallback" id="hero-fallback"></div></div>
+  </section>
+
+  <!-- 2. L'app, en défilement horizontal -->
+  <section class="lx-hscroll dark" id="app">
+    <div class="lx-hscroll-pin">
+      <div class="container lx-hscroll-head">
+        <span class="lx-kicker">L'app</span>
+        <h2 class="lx-h2">Cinq outils pour apprendre à investir.</h2>
+      </div>
+      <div class="lx-track" id="track">
+        <article class="lx-panel">
+          <div class="lx-panel-text"><span class="lx-num">01</span><h3>Cours</h3><p>15 chapitres et 300 cours de moins de 5 minutes, du budget à l'analyse technique. Chaque cours finit par un quiz corrigé.</p></div>
+          <div class="lx-panel-visual"><div class="lx-cards" id="course-cards"></div></div>
+        </article>
+        <article class="lx-panel">
+          <div class="lx-panel-text"><span class="lx-num">02</span><h3>Trade</h3><p>Achète et vends Bitcoin, Apple, l'or ou le S&amp;P 500 avec 10 000 € fictifs, aux prix réels du marché. En Spot, ou en Future avec le levier que tu choisis.</p></div>
+          <div class="lx-panel-visual"><div class="lx-mini-chart"><div class="row-between"><span class="row" style="gap:10px"><span id="mini-ico"></span><b>Bitcoin, un mois</b></span><b class="num" id="mini-price"></b></div><div id="mini-chart"></div><div class="lx-bs"><span class="buy">B</span>achat<span class="sell">S</span>vente</div></div></div>
+        </article>
+        <article class="lx-panel">
+          <div class="lx-panel-text"><span class="lx-num">03</span><h3>Moneo IA</h3><p>Pose-lui toutes tes questions. Elle connaît ton portefeuille et tes cours, et te répond en langage clair.</p></div>
+          <div class="lx-panel-visual"><div class="lx-chat" id="ai-chat"></div></div>
+        </article>
+        <article class="lx-panel">
+          <div class="lx-panel-text"><span class="lx-num">04</span><h3>Classement</h3><p>Chaque mois, les 3 premiers gagnent une récompense. Invite tes potes avec ton lien : tu touches 1 000 € fictifs par ami inscrit et vous vous retrouvez dans le classement.</p></div>
+          <div class="lx-panel-visual"><div class="lx-podium" id="podium">
+            <div class="p p2"><span class="av" style="background:#D9E9EC">MA</span><b>Mehdi</b><i style="--h:62%"><em>+3,1</em></i></div>
+            <div class="p p1"><span class="av" style="background:#DDEFE4">LD</span><b>Lina</b><i style="--h:86%"><em>+4,2</em></i></div>
+            <div class="p p3"><span class="av" style="background:#CFE8D8">TOI</span><b>Toi</b><i style="--h:44%"><em>+2,6</em></i></div>
+          </div></div>
+        </article>
+        <article class="lx-panel">
+          <div class="lx-panel-text"><span class="lx-num">05</span><h3>Dashboard</h3><p>Ton portefeuille, sa valeur et ta progression dans les cours, sur une seule page.</p></div>
+          <div class="lx-panel-visual"><div class="lx-dash"><span class="small" style="opacity:.6">Ton portefeuille vaut</span><b class="num" id="dash-value">10 000 €</b><span class="small" style="color:var(--green-glow)">+4,8 % depuis le départ</span><div class="lx-donut"><i></i></div><div class="lx-dash-legend"><span><i style="background:#1F6E52"></i>ETF 45 %</span><span><i style="background:#F3F2EE"></i>Actions 25 %</span><span><i style="background:#DEC06A"></i>Crypto 10 %</span><span><i style="background:#8FC4A8"></i>Liquidités 20 %</span></div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Le mur des marchés -->
+  <section class="lx-wall" id="marches">
+    <div class="container">
+      <div class="lx-head center">
+        <span class="lx-kicker">Marchés</span>
+        <h2 class="lx-h2" data-split><span class="line">Plus de 700 actifs</span><span class="line green">aux prix du marché.</span></h2>
+        <p class="lx-sub">Actions, cryptos, indices, matières premières et devises, mis à jour en continu.</p>
+      </div>
+      <div class="lx-tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <!-- 4. Parcours -->
+  <section class="lx-band lx-band-soft" id="parcours"><div class="container">
+    <div class="lx-head center">
+      <span class="lx-kicker">Parcours</span>
+      <h2 class="lx-h2" data-split><span class="line">Trois niveaux,</span><span class="line">quinze chapitres.</span></h2>
+      <p class="lx-sub">Choisis un niveau pour voir ce que tu y apprends.</p>
+    </div>
+    <div class="lx-path">
+      <div class="lx-levels" id="levels" role="tablist" aria-label="Niveaux du parcours"></div>
+      <div class="lx-level-panel" id="level-panel" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div></section>
+
+  <!-- 5. Offres -->
+  <section class="lx-band lx-offers dark" id="offres"><div class="container">
+    <div class="lx-head center">
+      <span class="lx-kicker">Offres</span>
+      <h2 class="lx-h2">Choisis ton offre.</h2>
+      <p class="lx-sub">Commence gratuitement avec 10 000 € fictifs, ou ouvre tout Moneo avec Premium.</p>
+    </div>
+    <div class="plans-landing">
+      <div class="plan-card">
+        <span class="mono">Gratuit</span>
+        <span class="plan-price">0 €<small>par mois</small></span>
+        <ul class="checks">
+          <li><b>10 000 € fictifs</b> à la création du compte</li>
+          <li>Les 3 chapitres de base : budget, épargne et banque</li>
+          <li>Le simulateur avec les actifs les plus suivis</li>
+          <li>2 questions par jour à Moneo IA</li>
+          <li>La compétition du mois et le classement entre amis</li>
+        </ul>
+        <a class="btn btn-outline btn-lg" href="connexion.html?mode=signup">Créer mon compte</a>
+      </div>
+      <div class="plan-card plan-premium">
+        <span class="row-between"><span class="mono" style="color:var(--green-light)">Premium</span><span class="plan-flag">Tout Moneo</span></span>
+        <span class="plan-price">4,99 €<small>par mois</small></span>
+        <span class="plan-note">Moins de 17 centimes par jour. Sans engagement.</span>
+        <ul class="checks checks-light">
+          <li><b>Les 15 chapitres</b>, soit 300 cours</li>
+          <li><b>Tous les actifs</b> du simulateur, plus de 700</li>
+          <li><b>Moneo IA sans limite</b> de questions</li>
+          <li><b>10 000 € fictifs en plus</b> sur ton portefeuille</li>
+          <li>La compétition du mois et le classement entre amis</li>
+        </ul>
+        <a class="btn btn-green btn-lg liquid" href="connexion.html?mode=signup&amp;next=premium.html">Passer à Premium</a>
+      </div>
+    </div>
+    <div class="lx-extras">
+      <div><b>Portefeuille à zéro ?</b><span>Recharge 10 000 € fictifs pour 2,99 €. Si tu préfères attendre, un compte à zéro est recrédité au début du mois suivant.</span></div>
+      <div><b>Invite tes potes</b><span>Chaque ami qui s'inscrit avec ton lien te rapporte 1 000 € fictifs.</span></div>
+      <div><b>Compétition du mois</b><span>Les 3 meilleures performances du mois gagnent une récompense.</span></div>
+    </div>
+  </div></section>
+
+  <!-- 6. FAQ -->
+  <section class="lx-band lx-band-white" id="faq"><div class="container">
+    <div class="faq-grid">
+      <div class="faq-side"><span class="lx-kicker">FAQ</span><h2 class="lx-h2">Questions fréquentes</h2><p class="lx-sub">Ce qu'il faut savoir avant de créer ton compte.</p><a class="btn btn-green btn-lg liquid" href="connexion.html?mode=signup">Essayer gratuitement</a></div>
+      <div class="faq">
+        <details open><summary>Est-ce que j'investis de l'argent réel ?</summary><p>Non. À la création de ton compte, tu reçois 10 000 € fictifs. Tu achètes et tu vends aux vrais prix du marché, mais aucun euro réel n'est engagé et tu ne peux rien perdre. Cet argent fictif ne se retire pas et ne se convertit pas en euros : il sert à t'entraîner et à te mesurer aux autres.</p></details>
+        <details><summary>Je n'y connais rien, c'est pour moi ?</summary><p>Oui, Moneo est fait pour ça. Le premier niveau part de zéro : ton budget, ton épargne, ta banque. Les placements arrivent ensuite, quand les bases sont posées. Chaque cours dure moins de 5 minutes et se termine par un quiz corrigé, pour vérifier que tu as compris avant de passer au suivant.</p></details>
+        <details><summary>Les prix sont vraiment ceux du marché ?</summary><p>Oui. Les prix affichés dans Trade sont ceux du marché, mis à jour en continu. Les cryptos s'échangent 24 heures sur 24, les actions et les indices suivent les horaires de leur place de cotation. Ce que tu vois sur ton graphique correspond donc à ce qui se passe réellement, seul ton argent est fictif.</p></details>
+        <details><summary>Que se passe-t-il si je perds mes 10 000 € ?</summary><p>Tu as trois façons de repartir. Tu peux recharger 10 000 € fictifs pour 2,99 €, crédités tout de suite. Tu peux inviter des amis : chaque inscription avec ton lien te rapporte 1 000 € fictifs. Et si tu préfères attendre, un compte tombé à zéro est recrédité de 10 000 € au début du mois suivant, sans rien payer.</p></details>
+        <details><summary>Comment marche la compétition du mois ?</summary><p>Tous les joueurs sont classés sur leur performance du mois, en pourcentage. Le capital que tu ajoutes ne compte pas comme un gain : recharger ne fait pas monter ton score. Le Score Moneo retire aussi des points quand ton portefeuille chute fort, donc tout miser sur un seul actif ne suffit pas. À la fin du mois, les 3 premiers gagnent une récompense, et un nouveau classement démarre.</p></details>
+        <details><summary>Comment jouer avec mes amis ?</summary><p>Dans ton Dashboard, tu trouves ton lien d'invitation. Envoie-le à tes amis : dès qu'ils créent leur compte avec, tu reçois 1 000 € fictifs par inscription et ils apparaissent dans ton classement entre amis. Vous pouvez alors comparer vos performances chaque mois.</p></details>
+        <details><summary>Moneo me dit quoi acheter ?</summary><p>Moneo t'apprend à décider par toi-même. Les cours expliquent comment fonctionne chaque placement et ce qu'il risque. Moneo IA peut analyser un actif ou ton portefeuille fictif et te donner son avis, mais ce n'est jamais un conseil personnalisé pour ton argent réel : la décision reste la tienne.</p></details>
+        <details><summary>Combien ça coûte ?</summary><p>L'offre gratuite comprend 10 000 € fictifs, les 3 premiers chapitres, le simulateur avec les actifs les plus suivis, 2 questions par jour à Moneo IA et la compétition du mois. Premium coûte 4,99 € par mois : les 15 chapitres, plus de 700 actifs, Moneo IA sans limite et 10 000 € fictifs en plus. La recharge de 10 000 € fictifs coûte 2,99 €, uniquement si tu en as besoin.</p></details>
+        <details><summary>Est-ce que je peux arrêter Premium ?</summary><p>Oui, à tout moment depuis ton compte, rubrique Abonnement. Il n'y a pas d'engagement ni de frais d'arrêt. Tu gardes ton portefeuille, ton historique et ta progression dans les cours, et tu repasses simplement sur l'offre gratuite.</p></details>
+        <details><summary>Que deviennent mes données ?</summary><p>Elles servent uniquement à faire fonctionner ton compte : ton profil, ton portefeuille fictif et ta progression. Elles ne sont ni revendues ni utilisées pour de la publicité. Tu peux supprimer ton compte et ses données quand tu veux depuis la page Mon compte.</p></details>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 7. Final -->
+  <section class="lx-final dark" id="commencer">
+    <canvas class="lx-rain" id="rain" aria-hidden="true"></canvas>
+    <div class="container lx-final-inner">
+      <h2 class="lx-final-title" data-split><span class="line">Prêt à</span><span class="line green">te lancer&nbsp;?</span></h2>
+      <p class="lx-lead">Crée ton compte en une minute et reçois 10 000 € fictifs. Les 3 premiers chapitres sont gratuits, et Premium ouvre tout le reste pour 4,99 € par mois.</p>
+      <div class="row wrap" style="gap:12px">
+        <a class="btn btn-green btn-lg liquid" href="connexion.html?mode=signup" id="final-cta">Essayer gratuitement</a>
+        <a class="btn btn-ivory btn-lg liquid" href="connexion.html?mode=signup&amp;next=premium.html">Passer à Premium</a>
+      </div>
+    </div>
+  </section></main>
+
+<div id="footer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/currency.js" defer></script>
+<script src="assets/js/store.js" defer></script>
+<script src="assets/js/market.js" defer></script>
+<script src="assets/js/charts.js" defer></script>
+<script src="assets/js/ui.js" defer></script>
+<script src="assets/js/landing.js" defer></script>
+</body>
+</html>

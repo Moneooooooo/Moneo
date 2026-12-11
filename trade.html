@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade | Moneo</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="container-app trade" id="trade">
+  <div class="trade-left">
+    <!-- Recherche d'actif et choix de l'affichage -->
+    <div class="trade-bar">
+      <div class="asset-search" id="asset-search">
+        <label class="search-box">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+          <input type="search" id="mq" placeholder="Rechercher un actif" autocomplete="off" aria-label="Rechercher un actif" aria-controls="picker" aria-expanded="false">
+        </label>
+        <div class="picker glass" id="picker" hidden></div>
+      </div>
+      <div class="seg-flat ux-seg" id="ux" role="group" aria-label="Affichage"><button type="button" data-ux="simple" title="Une courbe et deux boutons">Simple</button><button type="button" data-ux="expert" title="Bougies, indicateurs, Future et levier">Expert</button></div>
+    </div>
+
+    <!-- Accueil : aucun actif choisi -->
+    <div class="card home-card" id="home" hidden>
+      <div class="stack-sm" style="gap:6px"><h1 class="h-panel">Choisis un actif</h1><p class="muted">Son graphique s'affiche et tu peux passer une opération.</p></div>
+      <div class="stack" style="gap:22px" id="home-body"></div>
+    </div>
+
+    <!-- Graphique -->
+    <div class="card chart-card" id="chart-card" hidden>
+      <div class="chart-top">
+        <div class="stack-sm" style="gap:6px;min-width:0">
+          <span class="row" style="gap:10px;font-size:15px;color:var(--muted);min-width:0"><span id="asset-ico"></span><b id="asset-name" style="color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b><span class="badge" id="asset-type"></span></span>
+          <span class="row wrap" style="gap:4px 14px;align-items:baseline"><span class="price-big num" style="font-family:var(--display);font-weight:700" id="price"></span><span style="font-size:15px;font-weight:600" id="chg"></span></span>
+        </div>
+        <div class="row" style="gap:6px">
+          <div class="tb-group" id="stfs" aria-label="Période"></div>
+          <button type="button" class="tb-btn" id="btn-home">Autres actifs</button>
+          <button type="button" class="tb-btn" id="btn-reset" title="Recadrer le graphique (prix et temps automatiques)">Recadrer</button>
+          <button type="button" class="tb-btn tb-icon" id="btn-fs" title="Plein écran"><svg viewBox="0 0 18 18"><path d="M3 7V3h4M15 7V3h-4M3 11v4h4M15 11v4h-4"/></svg></button>
+        </div>
+      </div>
+
+      <div class="chart-toolbar" role="toolbar" aria-label="Outils du graphique">
+        <div class="tb-group" id="tfs" aria-label="Temporalité"></div>
+        <div class="tb-sep"></div>
+        <div class="tb-menu-wrap">
+          <button type="button" class="tb-btn" id="btn-ind" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 14l4-5 3 3 6-8"/></svg>Indicateurs <small id="ind-count"></small></button>
+          <div class="menu glass" id="ind-menu" hidden></div>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-group" id="tools" aria-label="Dessin">
+          <button type="button" class="tb-btn tb-icon active" data-tool="" title="Curseur : déplacer et zoomer"><svg viewBox="0 0 18 18"><path d="M4 2l10 7-4.5 1.2L7.8 15z"/></svg></button>
+          <button type="button" class="tb-btn tb-icon" data-tool="free" title="Dessin libre : trace à main levée"><svg viewBox="0 0 18 18"><path d="M3 15l1-4 8-8 3 3-8 8z"/><path d="M11 4l3 3"/></svg></button>
+          <button type="button" class="tb-btn tb-icon" data-tool="trend" title="Ligne de tendance : glisse ou clique deux fois"><svg viewBox="0 0 18 18"><path d="M3 15L15 3"/><circle cx="3" cy="15" r="1.6"/><circle cx="15" cy="3" r="1.6"/></svg></button>
+          <button type="button" class="tb-btn tb-icon" data-tool="hline" title="Ligne horizontale : un clic au niveau voulu"><svg viewBox="0 0 18 18"><path d="M1 9h16"/><circle cx="9" cy="9" r="1.6"/></svg></button>
+          <button type="button" class="tb-btn tb-icon" data-tool="fib" title="Retracement de Fibonacci : glisse ou clique deux fois"><svg viewBox="0 0 18 18"><path d="M2 3h14M2 7h14M2 11h14M2 15h14" stroke-dasharray="2 2"/></svg></button>
+          <button type="button" class="tb-btn tb-icon" id="btn-undo" title="Annuler le dernier dessin"><svg viewBox="0 0 18 18"><path d="M6 4L2 8l4 4"/><path d="M2 8h9a4 4 0 010 8H8"/></svg></button>
+          <button type="button" class="tb-btn tb-icon" id="btn-clear" title="Effacer tous les dessins de cet actif"><svg viewBox="0 0 18 18"><path d="M3 5h12M7 5V3h4v2M5 5l1 11h6l1-11"/></svg></button>
+        </div>
+      </div>
+
+      <div class="chart-box" id="chart-box">
+        <div id="lwc"></div>
+        <div class="chart-legend" id="legend"></div>
+        <div class="draw-hint" id="draw-hint" hidden></div>
+        <div class="chart-msg" id="chart-msg">Chargement du graphique</div>
+      </div>
+      <div class="chart-foot"><a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">Graphique TradingView</a></div>
+    </div>
+  </div>
+
+  <!-- Colonne de droite, toujours à l'écran : le ticket d'ordre puis Moneo IA -->
+  <div class="trade-side">
+    <div class="card ticket" id="ticket" hidden>
+      <div class="row-between" style="gap:12px"><span class="small muted">Solde disponible : <b class="num" id="cash" style="color:var(--ink)"></b></span><button type="button" class="link small" data-recharge>Recharger</button></div>
+      <div class="stack-sm" style="gap:12px" id="ticket-expert">
+        <div class="row wrap" style="gap:8px">
+          <div class="seg-flat" id="mode" role="group" aria-label="Type de position"><button type="button" data-mode="spot">Spot</button><button type="button" data-mode="future">Future</button></div>
+          <div class="seg-flat dir-seg" id="dir" role="group" aria-label="Sens de la position" hidden><button type="button" data-dir="long">Long</button><button type="button" data-dir="short">Short</button></div>
+        </div>
+        <div class="lev-ctl" id="lev-ctl" hidden><label for="lev">Levier</label><input type="range" id="lev" min="1" max="50" step="1" value="5"><b class="num" id="lev-val"></b></div>
+        <span class="small muted-2" id="mode-note"></span>
+      </div>
+      <p class="small muted-2" id="simple-note">Tu achètes au prix du marché et tu revends quand tu veux.</p>
+      <div class="ticket-pos" id="position-row"></div>
+      <div class="ticket-actions"><button type="button" class="btn btn-red liquid" id="btn-sell" disabled>Vendre</button><button type="button" class="btn btn-green liquid" id="btn-buy" disabled>Acheter</button></div>
+    </div>
+
+    <aside class="chat trade-chat" aria-label="Moneo IA">
+      <div class="chat-head">
+        <div class="chat-ident"><span class="orb" id="orb"></span><span class="stack-sm" style="gap:2px"><span style="font-size:16px;font-weight:600">Moneo IA</span><span class="tiny muted-2" id="chat-ctx"></span></span></div>
+        <div class="row" style="gap:6px"><a class="btn btn-ivory btn-sm" href="ia.html" style="font-size:13px">Agrandir</a><button type="button" class="btn btn-ivory btn-sm" id="chat-reset" style="font-size:13px">Effacer</button></div>
+      </div>
+      <div class="chat-log" id="chat-log"></div>
+      <div class="chat-suggest" id="chat-suggest"></div>
+      <form class="chat-input" id="chat-form"><div class="box"><input type="text" id="chat-draft" placeholder="Une question sur ce graphique ?" autocomplete="off" aria-label="Ta question"><button type="submit" class="send liquid" aria-label="Envoyer">↑</button></div></form>
+      <div class="chat-foot"><span id="ai-left"></span>Ceci n'est pas un conseil en investissement.</div>
+    </aside>
+  </div>
+
+  <div class="trade-below">
+    <div class="card" style="padding:12px 28px 16px">
+      <div class="row-between" style="padding:16px 0"><h2 class="h-panel">Positions ouvertes</h2><span class="small muted-2" id="pos-count"></span></div>
+      <div id="open-positions"></div>
+    </div>
+
+    <div class="card" style="padding:12px 28px 16px">
+      <div class="row-between" style="padding:16px 0"><h2 class="h-panel">Historique des opérations</h2><span class="small muted-2" id="hist-count"></span></div>
+      <div id="history"></div>
+    </div>
+  </div>
+</main>
+
+<div id="modal-host"></div>
+
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/data/lexique.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/market.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/portfolio.js"></script>
+<script src="assets/js/assistant.js"></script>
+<script src="assets/js/tradechart.js"></script>
+<script>
+(async function () {
+  const U = MoneoUI, S = MoneoStore, M = MoneoMarket, P = MoneoPortfolio, AI = MoneoAssistant, TC = MoneoTradeChart, CFG = MoneoConfig.market;
+  if (!U.requireAuth()) return;
+  U.header('trade');
+  const user = S.user(), $ = id => document.getElementById(id);
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+  const tz = -new Date().getTimezoneOffset() * 60;
+  const setHTML = (el, html) => { if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }; // ne redessine que si le contenu change
+  /* Aucun actif n'est imposé à l'arrivée : sans ?a= dans l'adresse, la page propose les actifs. */
+  let coin = new URLSearchParams(location.search).get('a') || null;
+  /* Affichage Simple (une courbe, achat et vente) ou Expert (bougies, indicateurs, Future, levier).
+     Par défaut : Simple, sauf pour un profil qui investit déjà. */
+  let ux = store('moneo.trade.ux'); if (ux !== 'simple' && ux !== 'expert') ux = (user.level ?? 0) >= 2 ? 'expert' : 'simple';
+  const simple = () => ux === 'simple';
+  const SIMPLE = [
+    { k: '1j', label: '1 J', iv: '15m', span: 864e5, txt: 'sur 1 jour' },
+    { k: '1s', label: '1 S', iv: '1h', span: 7 * 864e5, txt: 'sur 1 semaine' },
+    { k: '1m', label: '1 M', iv: '4h', span: 30 * 864e5, txt: 'sur 1 mois' },
+    { k: '3m', label: '3 M', iv: '1d', span: 91 * 864e5, txt: 'sur 3 mois' },
+    { k: '1a', label: '1 A', iv: '1d', span: 365 * 864e5, txt: 'sur 1 an' },
+    { k: 'max', label: 'Tout', iv: '1w', span: 0, txt: 'depuis le début' },
+  ];
+  let sKey = store('moneo.trade.period') || '1m', barsKey = '';
+  const period = () => SIMPLE.find(p => p.k === sKey) || SIMPLE[2];
+  let tfKey = store('moneo.tf') || '1d', inds = store('moneo.ind') || ['vol', 'sma20'];
+  let tc = null, loadId = 0, loadingMore = false, exhausted = false, typing = false, limitNote = false, vis = [];
+  $('orb').innerHTML = U.logo(18);
+
+  /* ---------- Démarrage ---------- */
+  try { await M.init(); } catch (e) { $('chart-msg').textContent = 'Impossible de charger les prix. Vérifie ta connexion.'; console.error(e); return; }
+  { const rf = P.monthlyRefill(); if (rf) U.toast(`Nouveau mois : ton compte était à zéro, on te recrédite ${U.money(rf, 0)} fictifs.`, 6000); }
+  /* Offre gratuite : liste d'actifs de base. Un actif déjà détenu reste accessible pour pouvoir le vendre. */
+  const premium = S.isPremium();
+  const held = c => S.data().trades.some(t => t.coin === c);
+  const lockedCoin = c => !premium && !M.isBase(c) && !held(c);
+  if (coin && (!M.get(coin) || lockedCoin(coin))) coin = null;
+  M.loadDayChanges(CFG.dexs).then(() => { drawHeader(); drawHome(); }).catch(() => {});
+
+  /* ================= Recherche d'actif ================= */
+  const TINT = { crypto: 'var(--tint-crypto)', stock: 'var(--tint-actions)', etf: 'var(--tint-etf)', index: 'var(--tint-obligations)', commodity: 'var(--tint-bases)', forex: 'var(--tint-strategie)', rates: 'var(--tint-enveloppes)', preipo: '#F4E1E8', spot: 'var(--tint-fiscalite)' };
+  const picker = $('picker'), mq = $('mq');
+  let pCat = '';
+  const row = i => lockedCoin(i.coin) ? `<button type="button" class="market-row is-locked" data-lock="${U.esc(i.coin)}">${M.iconHTML(i.coin, 32)}<span class="grow stack-sm" style="gap:0;min-width:0"><b>${U.esc(i.symbol)}</b><span class="tiny muted-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${U.esc(i.name)}</span></span><span class="lock-tag">Premium</span></button>` : `<button type="button" class="market-row ${i.coin === coin ? 'active' : ''}" data-coin="${U.esc(i.coin)}">${M.iconHTML(i.coin, 32)}<span class="grow stack-sm" style="gap:0;min-width:0"><b>${U.esc(i.symbol)}</b><span class="tiny muted-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${U.esc(i.name)}${i.dex && i.dex !== 'xyz' ? ' (' + i.dex + ')' : ''}</span></span><span class="num small" style="font-weight:600">${M.fmtPrice(M.price(i.coin))}</span></button>`;
+  const chip = c => { const i = M.get(c); return i ? `<button type="button" class="pk-chip" data-coin="${U.esc(c)}">${M.iconHTML(c, 22)}<b>${U.esc(i.symbol)}</b></button>` : ''; };
+  function drawPicker() {
+    const q = mq.value.trim();
+    if (pCat) {
+      const g = M.groups(q, pCat)[0];
+      picker.innerHTML = `<div class="pk-head"><button type="button" class="pk-back" data-back>Retour</button><div><h3>${M.CATS[pCat]} <small>${g ? g.items.length : 0}</small></h3><p>${U.esc(M.CAT_DESC[pCat])}</p></div></div>` +
+        (g ? M.subgroups(g.items).map(s => `<section class="mk-section"><div class="mk-sub">${U.esc(s.label)} (${s.items.length})</div><div class="market-list">${s.items.map(row).join('')}</div></section>`).join('') : '<div class="empty">Aucun actif ne correspond.</div>');
+      return;
+    }
+    if (q) {
+      const groups = M.groups(q, '');
+      picker.innerHTML = groups.length ? groups.map(g => `<section class="mk-section"><div class="pk-title"><b>${g.label}</b><small>${g.items.length}</small>${g.items.length > 6 ? `<button type="button" class="mk-more" data-cat="${g.cat}">Tout voir</button>` : ''}</div><div class="market-list">${g.items.slice(0, 6).map(row).join('')}</div></section>`).join('') : '<div class="empty">Aucun résultat pour « ' + U.esc(q) + ' ».</div>';
+      return;
+    }
+    const snap = P.snapshot(), recent = (store('moneo.recent') || []).filter(c => M.get(c));
+    const all = M.search('', '');
+    picker.innerHTML =
+      (snap.positions.length ? `<div class="pk-row"><span class="pk-label">Tes positions</span><div class="pk-chips">${snap.positions.map(p => chip(p.coin)).join('')}</div></div>` : '') +
+      (recent.length ? `<div class="pk-row"><span class="pk-label">Récents</span><div class="pk-chips">${recent.map(chip).join('')}</div></div>` : '') +
+      `<div class="pk-label" style="padding:4px 2px 10px">Catégories</div><div class="cat-cards">` +
+      M.CAT_ORDER.map(c => { const items = all.filter(i => i.cat === c); if (!items.length || (!premium && !items.some(i => !lockedCoin(i.coin)))) return ''; return `<button type="button" class="cat-card" data-cat="${c}" style="--tint:${TINT[c]}"><span class="cat-icons">${items.slice(0, 3).map(i => M.iconHTML(i.coin, 34)).join('')}</span><span class="cat-name">${M.CATS[c]} <small>${items.length}</small></span><span class="cat-desc">${U.esc(M.CAT_DESC[c])}</span><span class="cat-go">Explorer</span></button>`; }).join('') + '</div>' +
+      (premium ? '' : `<p class="pk-note">Ton offre gratuite donne accès aux actifs les plus suivis. <button type="button" class="link" data-premium>Tous les actifs avec Premium</button></p>`);
+  }
+  function openPicker() { if (!picker.hidden) return; picker.hidden = false; mq.setAttribute('aria-expanded', 'true'); $('asset-search').classList.add('open'); drawPicker(); }
+  function closePicker() { picker.hidden = true; mq.setAttribute('aria-expanded', 'false'); $('asset-search').classList.remove('open'); pCat = ''; mq.value = ''; mq.blur(); }
+  mq.addEventListener('focus', openPicker);
+  mq.addEventListener('click', openPicker);
+  mq.addEventListener('input', () => { openPicker(); drawPicker(); picker.scrollTop = 0; });
+  picker.addEventListener('click', e => {
+    if (e.target.closest('[data-premium]')) { closePicker(); U.premium('actifs'); return; }
+    const lk = e.target.closest('[data-lock]'); if (lk) { closePicker(); U.premium('actif', { a: lk.dataset.lock }); return; }
+    const c = e.target.closest('[data-coin]'); if (c) { select(c.dataset.coin); return; }
+    const k = e.target.closest('[data-cat]'); if (k) { pCat = k.dataset.cat; drawPicker(); picker.scrollTop = 0; return; }
+    if (e.target.closest('[data-back]')) { pCat = ''; drawPicker(); }
+  });
+  document.addEventListener('pointerdown', e => { if (!picker.hidden && !e.target.closest('#asset-search')) closePicker(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !picker.hidden) { if (pCat) { pCat = ''; drawPicker(); } else closePicker(); }
+    
+  });
+  function select(c) {
+    coin = c; store('moneo.recent', [c, ...(store('moneo.recent') || []).filter(x => x !== c)].slice(0, 8));
+    history.replaceState(null, '', '?a=' + encodeURIComponent(c)); closePicker(); showView(); loadChart(); drawStats(); drawChat();
+  }
+  function goHome() { coin = null; loadId++; history.replaceState(null, '', location.pathname); showView(); drawStats(); drawChat(); window.scrollTo({ top: 0 }); }
+  function showView() {
+    $('home').hidden = !!coin; $('chart-card').hidden = !coin; $('ticket').hidden = !coin;
+    if (!coin) { $('chart-card').classList.remove('fs'); document.body.classList.remove('no-scroll'); drawHome(); }
+  }
+
+  /* ================= Accueil : les actifs proposés ================= */
+  const FEATURED = ['BTC', 'ETH', 'SOL', 'xyz:SP500', 'xyz:XYZ100', 'xyz:AAPL', 'xyz:NVDA', 'xyz:TSLA', 'xyz:GOLD', 'xyz:MSFT', 'xyz:AMZN', 'XRP', 'DOGE', 'HYPE'];
+  const dayHTML = c => { const ch = M.change24(c); return ch == null ? '' : `<span style="color:${ch >= 0 ? 'var(--green)' : 'var(--red)'}">${U.pct(ch)}</span> <span class="muted-2">en 24 h</span>`; };
+  const tile = c => { const i = M.get(c); return `<button type="button" class="asset-tile" data-coin="${U.esc(c)}"><span class="row" style="gap:10px;min-width:0">${M.iconHTML(c, 36)}<span class="stack-sm" style="gap:0;min-width:0"><b>${U.esc(i.symbol)}</b><span class="tiny muted-2 at-name">${U.esc(i.name)}</span></span></span><span class="stack-sm" style="gap:2px"><b class="num at-px">${M.fmtPrice(M.price(c))}</b><span class="tiny at-ch" style="font-weight:600">${dayHTML(c)}</span></span></button>`; };
+  function drawHome() {
+    if (coin) return;
+    const snap = P.snapshot(), recent = (store('moneo.recent') || []).filter(c => M.get(c) && !lockedCoin(c)), all = M.search('', '');
+    const top = FEATURED.filter(c => M.get(c) && !lockedCoin(c) && M.price(c) != null).slice(0, 8);
+    const coins = [...new Set(snap.positions.map(p => p.coin))];
+    $('home-body').innerHTML =
+      (coins.length ? `<div class="pk-row"><span class="pk-label">Tes positions</span><div class="pk-chips">${coins.map(chip).join('')}</div></div>` : '') +
+      (recent.length ? `<div class="pk-row"><span class="pk-label">Récents</span><div class="pk-chips">${recent.map(chip).join('')}</div></div>` : '') +
+      `<div class="pk-row"><span class="pk-label">Les plus suivis</span><div class="asset-tiles">${top.map(tile).join('')}</div></div>` +
+      `<div class="pk-row"><span class="pk-label">Catégories</span><div class="cat-cards">` +
+      M.CAT_ORDER.map(c => { const items = all.filter(i => i.cat === c); if (!items.length || (!premium && !items.some(i => !lockedCoin(i.coin)))) return ''; return `<button type="button" class="cat-card" data-cat="${c}" style="--tint:${TINT[c]}"><span class="cat-icons">${items.slice(0, 3).map(i => M.iconHTML(i.coin, 34)).join('')}</span><span class="cat-name">${M.CATS[c]} <small>${items.length}</small></span><span class="cat-desc">${U.esc(M.CAT_DESC[c])}</span><span class="cat-go">Explorer</span></button>`; }).join('') + '</div></div>' +
+      (premium ? '' : `<p class="pk-note">Ton offre gratuite donne accès aux actifs les plus suivis. <button type="button" class="link" data-premium>Tous les actifs avec Premium</button></p>`);
+  }
+  /* Prix de l'accueil : seul le texte change, les cartes ne sont pas redessinées */
+  function refreshHome() { if (coin) return; $('home-body').querySelectorAll('.asset-tile').forEach(t => { const c = t.dataset.coin; t.querySelector('.at-px').textContent = M.fmtPrice(M.price(c)); const ch = t.querySelector('.at-ch'), h = dayHTML(c); if (ch.__h !== h) { ch.__h = h; ch.innerHTML = h; } }); }
+  $('home').addEventListener('click', e => {
+    if (e.target.closest('[data-premium]')) { U.premium('actifs'); return; }
+    const c = e.target.closest('[data-coin]'); if (c) { select(c.dataset.coin); window.scrollTo({ top: 0 }); return; }
+    const k = e.target.closest('[data-cat]'); if (k) { pCat = k.dataset.cat; picker.hidden = true; openPicker(); picker.scrollTop = 0; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+
+  /* ================= Graphique ================= */
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
+  const downColor = () => (S.data().downColor === 'red' ? '#C2453B' : isDark() ? '#E4E2DA' : '#121212');
+  const toBars = raw => raw.map(c => ({ time: Math.floor(c.t / 1000) + tz, open: c.o * M.rate(), high: c.h * M.rate(), low: c.l * M.rate(), close: c.c * M.rate(), volume: c.v || 0 }));
+  if (!window.LightweightCharts) { $('chart-msg').textContent = 'Le moteur du graphique n\'a pas pu se charger (connexion à unpkg.com).'; }
+  else {
+    tc = TC.create($('lwc'), {
+      format: p => M.fmtPrice(p, ''), rate: () => M.rate(), downColor: downColor(), dark: isDark(), indicators: simple() ? [] : inds, style: simple() ? 'line' : 'candles', legend: $('legend'),
+      saveDrawings: list => S.update(d => { d.drawings = d.drawings || {}; d.drawings[coin] = list; }),
+      onTool: (t, msg) => { $('tools').querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', (b.dataset.tool || null) === t)); $('draw-hint').hidden = !t; $('draw-hint').textContent = msg || (t ? { free: 'Dessin libre : trace où tu veux. Échap pour arrêter.', trend: 'Ligne de tendance : clique ou glisse où tu veux sur le graphique.', hline: 'Ligne horizontale : clique au niveau de prix voulu.', fib: 'Fibonacci : clique ou glisse du point haut au point bas du mouvement.' }[t] : ''); },
+      onNeedMore: loadMore,
+      onRange: bars => { vis = bars; requestAnimationFrame(drawStats); },
+    });
+    window.__moneoChart = tc; // accès console pour le débogage
+    document.addEventListener('moneo:theme', () => { tc.setTheme(isDark()); tc.setDownColor(downColor()); });
+  }
+  function applyUx() {
+    const s = simple();
+    $('trade').classList.toggle('ux-simple', s); $('trade').classList.toggle('ux-expert', !s);
+    $('ux').querySelectorAll('[data-ux]').forEach(b => b.classList.toggle('active', b.dataset.ux === ux));
+    if (tc) { if (s && tc.tool()) tc.setTool(null); tc.setStyle(s ? 'line' : 'candles'); tc.setIndicators(s ? [] : inds); }
+  }
+  $('ux').addEventListener('click', e => { const b = e.target.closest('[data-ux]'); if (!b || b.dataset.ux === ux) return; ux = b.dataset.ux; store('moneo.trade.ux', ux); applyUx(); if (coin) loadChart(); drawStats(); drawChat(); });
+  function drawTfs() {
+    $('stfs').innerHTML = SIMPLE.map(p => `<button type="button" class="tb-btn ${p.k === sKey ? 'active' : ''}" data-period="${p.k}">${p.label}</button>`).join('');
+    const quick = TC.QUICK.map(k => TC.tfByKey(k)), cur = TC.tfByKey(tfKey), extra = !TC.QUICK.includes(tfKey);
+    $('tfs').innerHTML = quick.map(t => `<button type="button" class="tb-btn ${t.k === tfKey ? 'active' : ''}" data-tf="${t.k}" title="Une bougie = ${t.label}">${t.label}</button>`).join('') +
+      `<div class="tb-menu-wrap"><button type="button" class="tb-btn ${extra ? 'active' : ''}" id="btn-tf-more" aria-haspopup="true">${extra ? cur.label : 'Plus'}</button><div class="menu glass menu-tf" id="tf-menu" hidden>` +
+      [...new Set(TC.TFS.map(t => t.group))].map(g => `<div class="menu-group"><span>${g}</span><div>${TC.TFS.filter(t => t.group === g).map(t => `<button type="button" class="tb-btn ${t.k === tfKey ? 'active' : ''}" data-tf="${t.k}">${t.label}</button>`).join('')}</div></div>`).join('') + '</div></div>';
+  }
+  function drawIndMenu() {
+    $('ind-count').textContent = inds.length ? `(${inds.length})` : '';
+    $('ind-menu').innerHTML = `<div class="menu-title">Indicateurs</div>` + TC.INDICATORS.map(d => `<button type="button" class="menu-item" data-ind="${d.id}"><span class="toggle ${inds.includes(d.id) ? 'on' : ''}"><i></i></span><span class="grow"><b><span class="dot" style="background:${d.color || 'var(--muted-3)'}"></span>${d.label}</b><small>${d.desc}</small></span></button>`).join('') + `<a class="menu-link" href="lecon.html?c=lire-un-graphique">Apprendre à lire un graphique</a>`;
+  }
+  async function loadChart() {
+    if (!coin) return;
+    const id = ++loadId, sp = simple() ? period() : null, tf = TC.tfByKey(sp ? sp.iv : tfKey), now = Date.now();
+    barsKey = ''; drawHeader(); drawTfs();
+    if (!tc) return;
+    exhausted = sp ? true : !!tf.agg; $('chart-msg').hidden = false; $('chart-msg').textContent = 'Chargement du graphique';
+    tc.setTimeframe(tf);
+    let raw = [];
+    try { raw = sp ? await M.candles(coin, sp.iv, sp.span ? now - sp.span : Date.UTC(2015, 0, 1), now) : tf.agg ? TC.toYears(await M.candles(coin, '1M', Date.UTC(2015, 0, 1), now)) : await M.candles(coin, tf.iv, now - 400 * tf.sec * 1000, now); }
+    catch (e) { if (id === loadId) $('chart-msg').textContent = 'Graphique indisponible pour cet actif.'; return; }
+    if (id !== loadId) return; // l'utilisateur a changé d'actif ou de temporalité entre-temps
+    if (!raw.length) { $('chart-msg').textContent = 'Pas de cotation sur cette période.'; tc.setBars([]); return; }
+    $('chart-msg').hidden = true;
+    tc.setBars(toBars(raw)); if (sp) tc.fit();
+    barsKey = coin; drawHeader();
+    tc.setDrawings(sp ? [] : ((S.data().drawings || {})[coin]) || []);
+    tc.setTrades(S.data().trades.filter(t => t.coin === coin));
+    vis = tc.visibleBars(); drawStats(); drawChat();
+  }
+  async function loadMore() {
+    if (!tc || loadingMore || exhausted || !tc.bars().length) return;
+    loadingMore = true;
+    const tf = TC.tfByKey(tfKey), myCoin = coin, myTf = tfKey, end = (tc.bars()[0].time - tz) * 1000 - 1;
+    try { const raw = await M.candles(coin, tf.iv, end - 400 * tf.sec * 1000, end); if (myCoin === coin && myTf === tfKey) { const added = tc.prepend(toBars(raw)); if (!added) exhausted = true; } }
+    catch (e) { exhausted = true; }
+    loadingMore = false;
+  }
+  function drawHeader() {
+    if (!coin) return;
+    const inst = M.get(coin), last = M.price(coin);
+    setHTML($('asset-ico'), M.iconHTML(coin, 28)); $('asset-name').textContent = inst.name;
+    $('asset-type').textContent = M.CATS[inst.cat];
+    $('price').textContent = M.fmtPrice(last);
+    /* Mode Simple : variation sur la période choisie. Mode Expert : variation sur 24 h. */
+    let ch = M.change24(coin), txt = 'en 24 h';
+    if (simple()) { const b = tc && barsKey === coin ? tc.bars() : []; ch = b.length && last ? last / b[0].open - 1 : null; txt = period().txt; }
+    setHTML($('chg'), ch == null ? '' : `<span style="color:${ch >= 0 ? 'var(--green)' : 'var(--red)'}">${U.pct(ch)}</span> <span class="muted-2" style="font-weight:500">${txt}</span>`);
+  }
+
+  /* Barre d'outils */
+  $('chart-card').addEventListener('click', e => {
+    const pb = e.target.closest('[data-period]');
+    if (pb) { sKey = pb.dataset.period; store('moneo.trade.period', sKey); loadChart(); return; }
+    if (e.target.closest('#btn-home')) { goHome(); return; }
+    const tfb = e.target.closest('[data-tf]');
+    if (tfb) { tfKey = tfb.dataset.tf; store('moneo.tf', tfKey); $('tf-menu') && ($('tf-menu').hidden = true); loadChart(); return; }
+    if (e.target.closest('#btn-tf-more')) { const m = $('tf-menu'); m.hidden = !m.hidden; $('ind-menu').hidden = true; return; }
+    if (e.target.closest('#btn-ind')) { const m = $('ind-menu'); m.hidden = !m.hidden; $('btn-ind').setAttribute('aria-expanded', !m.hidden); if ($('tf-menu')) $('tf-menu').hidden = true; drawIndMenu(); return; }
+    const ib = e.target.closest('[data-ind]');
+    if (ib) { const id = ib.dataset.ind; inds = inds.includes(id) ? inds.filter(x => x !== id) : [...inds, id]; store('moneo.ind', inds); if (tc) tc.setIndicators(inds); drawIndMenu(); return; }
+    const tb = e.target.closest('[data-tool]');
+    if (tb && tc) { tc.setTool(tb.dataset.tool || null); return; }
+    if (e.target.closest('#btn-undo') && tc) tc.undoDrawing();
+    if (e.target.closest('#btn-clear') && tc && confirm('Effacer tous les dessins sur ' + M.get(coin).name + ' ?')) tc.clearDrawings();
+    if (e.target.closest('#btn-reset') && tc) tc.reset();
+    if (e.target.closest('#btn-fs')) { const fs = $('chart-card').classList.toggle('fs'); document.body.classList.toggle('no-scroll', fs); }
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.tb-menu-wrap')) { $('ind-menu').hidden = true; if ($('tf-menu')) $('tf-menu').hidden = true; } });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (tc && tc.tool()) tc.setTool(null); else if ($('chart-card').classList.contains('fs')) { $('chart-card').classList.remove('fs'); document.body.classList.remove('no-scroll'); } });
+
+  /* ================= Position, positions ouvertes, historique ================= */
+  const typeLabel = p => p.lev ? `${P.dirLabel(p)} ${P.levLabel(p.lev)}` : 'Spot';
+  const pnlColor = v => Math.round(v * 100) >= 0 ? 'var(--green)' : 'var(--red)';
+  const orderLabel = v => v != null ? M.fmtPrice(v) : 'Aucun';
+  /* Lignes du graphique : entrée de chaque position (verte si elle gagne, rouge si elle perd), liquidation, TP et SL */
+  function chartLines(p, lp) {
+    const out = [], col = x => Math.round(x.pnl * 100) >= 0 ? '#1F6E52' : '#C2453B';
+    if (p) out.push({ price: p.avg, color: col(p), tag: `Spot  PNL ${U.signed(p.pnl)}`, sub: U.qty(p.qty) });
+    if (lp) {
+      out.push({ price: lp.avg, color: col(lp), tag: `${typeLabel(lp)}  PNL ${U.signed(lp.pnl)}`, sub: U.qty(lp.qty) });
+      if (lp.liq > 0) out.push({ price: lp.liq, color: '#E08A2E', title: MoneoI18N.t('Liquidation') }); // titre dessiné sur le graphique, hors de portée du traducteur de page
+      if (lp.tp != null) out.push({ price: lp.tp, color: '#8A8980', title: 'TP' });
+      if (lp.sl != null) out.push({ price: lp.sl, color: '#8A8980', title: 'SL' });
+    }
+    return out;
+  }
+  function drawStats() {
+    const snap = P.snapshot();
+    $('cash').textContent = U.money(snap.cash);
+    if (!coin) { drawPositions(snap); drawHistory(); return; }
+    const inst = M.get(coin), last = M.price(coin);
+    const p = snap.positions.find(x => x.coin === coin && !x.lev), lp = snap.positions.find(x => x.coin === coin && x.lev);
+    const kvp = (k, v, style = '') => `<span class="tp-kv"><small>${k}</small><b class="num" ${style ? `style="${style}"` : ''}>${v}</b></span>`;
+    const pnl = x => kvp('PNL', U.signed(x.pnl), `color:${pnlColor(x.pnl)}`);
+    setHTML($('position-row'), p || lp
+      ? (p ? `<div class="tp-line"><span class="lev-tag">Spot</span>${kvp('Valeur', U.money(p.value))}${kvp('Prix moyen', M.fmtPrice(p.avg))}${pnl(p)}</div>` : '') +
+        (lp ? `<div class="tp-line"><span class="lev-tag ${lp.dir}">${typeLabel(lp)}</span>${kvp('Taille', U.money(lp.notional))}${kvp('Liquidation', lp.liq > 0 ? M.fmtPrice(lp.liq) : 'Aucune', lp.liq > 0 ? 'color:#E08A2E' : '')}${pnl(lp)}<button type="button" class="link" data-orders="${U.esc(coin)}">TP / SL</button></div>` : '')
+      : `<span class="small muted-2">Tu n'as pas de position sur ${U.esc(inst.name)}.</span>`);
+    $('btn-sell').disabled = !(curMode() === 'future' ? lp : p); $('btn-buy').disabled = last == null;
+    drawMode(lp);
+    if (tc) tc.setLines(chartLines(p, lp));
+    drawPositions(snap); drawHistory();
+  }
+  /* Toutes les positions ouvertes, tous actifs confondus */
+  function drawPositions(snap) {
+    const n = snap.positions.length;
+    $('pos-count').textContent = n ? `${n} position${n > 1 ? 's' : ''}` : '';
+    const cell = (k, v, cls = '', style = '') => `<span class="pos-cell ${cls}"><small>${k}</small><b class="num" ${style ? `style="${style}"` : ''}>${v}</b></span>`;
+    setHTML($('open-positions'), n ? snap.positions.map(p => `<div class="pos-row ${p.coin === coin ? 'active' : ''}">
+        <button type="button" class="pos-asset" data-go="${U.esc(p.coin)}" title="Afficher ${U.esc(p.inst.name)}">${M.iconHTML(p.coin, 30)}<span class="stack-sm" style="gap:2px;min-width:0"><b>${U.esc(p.inst.symbol)}</b><span class="lev-tag ${p.lev ? p.dir : ''}">${typeLabel(p)}</span></span></button>
+        ${cell('Taille', U.money(p.lev ? p.notional : p.value))}
+        ${cell('Entrée', M.fmtPrice(p.avg), 'hide-m')}
+        ${cell('Prix', M.fmtPrice(p.price), 'hide-m')}
+        ${cell('Liquidation', p.lev && p.liq > 0 ? M.fmtPrice(p.liq) : 'Aucune', 'hide-m')}
+        <span class="pos-cell pos-two hide-m">${p.lev ? `<small>TP <b class="num">${orderLabel(p.tp)}</b></small><small>SL <b class="num">${orderLabel(p.sl)}</b></small>` : '<small>TP / SL</small><b>Aucun</b>'}</span>
+        <span class="pos-cell"><small>PNL <span class="num" style="color:${pnlColor(p.pnl)}">${U.pct(p.pnlPct)}</span></small><b class="num" style="color:${pnlColor(p.pnl)}">${U.signed(p.pnl)}</b></span>
+        <span class="row pos-actions">${p.lev ? `<button type="button" class="btn btn-ivory btn-sm" data-orders="${U.esc(p.coin)}">TP / SL</button>` : ''}<button type="button" class="btn btn-outline btn-sm" data-close="${U.esc(p.coin)}" data-fut="${p.lev ? 1 : 0}">${p.lev ? 'Clôturer' : 'Vendre'}</button></span>
+      </div>`).join('') : '<div class="empty">Aucune position ouverte. Choisis un actif et lance ta première opération.</div>');
+  }
+  function goTo(c) { if (c !== coin) select(c); }
+  $('trade').addEventListener('click', e => {
+    const o = e.target.closest('[data-orders]'); if (o) { goTo(o.dataset.orders); openOrders(); return; }
+    const c = e.target.closest('[data-close]'); if (c) { goTo(c.dataset.close); openModal('sell', c.dataset.fut === '1'); return; }
+    const g = e.target.closest('[data-go]'); if (g) { goTo(g.dataset.go); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+  /* Étiquette d'une opération dans l'historique : B pour un achat, S pour une vente (un short s'ouvre par une vente) */
+  const isBuy = t => t.lev && t.dir === 'short' ? t.side !== 'buy' : t.side === 'buy';
+  const histTag = t => !t.lev ? '' : ` <span class="lev-tag ${t.dir === 'short' ? 'short' : 'long'}">${t.liquidated ? 'Liquidé' : t.auto === 'tp' ? 'TP atteint' : t.auto === 'sl' ? 'SL atteint' : `${t.dir === 'short' ? 'Short' : 'Long'} ${P.levLabel(t.lev)}${t.side === 'buy' ? '' : ', clôture'}`}</span>`;
+  function drawHistory() {
+    const d = S.data(), list = [...d.trades].sort((a, b) => b.ts - a.ts).slice(0, 8);
+    $('hist-count').textContent = d.trades.length ? `${d.trades.length} opération${d.trades.length > 1 ? 's' : ''}` : '';
+    setHTML($('history'), list.length ? list.map(t => { const i = M.get(t.coin) || { name: t.coin, symbol: t.coin }; return `<a class="history-row" href="?a=${encodeURIComponent(t.coin)}"><span class="small muted-2">${new Date(t.ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span><span class="row" style="gap:8px">${M.iconHTML(t.coin, 22)}<span><span class="trade-tag ${isBuy(t) ? 'buy' : 'sell'}">${isBuy(t) ? 'B' : 'S'}</span> ${U.esc(i.name)}${histTag(t)}</span></span><span class="small muted hide-m">${U.qty(t.qty)} à ${M.fmtPrice(t.price)}</span><b class="num right">${U.money(t.qty * t.price)}</b></a>`; }).join('') : '<div class="empty">Pas encore d\'opération. Choisis un actif et clique sur Acheter.</div>');
+  }
+
+  /* ================= Spot ou Future =================
+     Spot : achat au comptant. Future : position Long (on gagne si le prix monte) ou Short (on gagne s'il baisse),
+     avec un levier réglé au curseur (contrats perpétuels uniquement). */
+  let mode = store('moneo.trade.mode') === 'future' ? 'future' : 'spot', levSel = +store('moneo.trade.lev') || 5, dirSel = store('moneo.trade.dir') === 'short' ? 'short' : 'long', heldDir = null;
+  const canFuture = () => (M.get(coin) || {}).kind !== 'spot', maxLev = () => (M.get(coin) || {}).cat === 'crypto' ? 50 : 20;
+  const curMode = () => !simple() && mode === 'future' && canFuture() ? 'future' : 'spot';
+  /* Une seule position Future par actif : tant qu'elle est ouverte, son sens s'impose */
+  const curDir = () => heldDir || dirSel;
+  function drawMode(lp) {
+    if (lp !== undefined) heldDir = lp ? lp.dir : null;
+    const m = curMode(), mx = maxLev(), dir = curDir(); levSel = Math.min(Math.max(1, Math.round(levSel)), mx);
+    $('mode').querySelectorAll('[data-mode]').forEach(b => { b.classList.toggle('active', b.dataset.mode === m); if (b.dataset.mode === 'future') { b.disabled = !canFuture(); b.title = canFuture() ? '' : 'Pas de contrat Future sur cet actif'; } });
+    $('dir').hidden = m !== 'future'; $('lev-ctl').hidden = m !== 'future';
+    $('dir').querySelectorAll('[data-dir]').forEach(b => { b.classList.toggle('active', b.dataset.dir === dir); b.disabled = !!heldDir && b.dataset.dir !== heldDir; b.title = b.disabled ? 'Clôture ta position avant de changer de sens' : ''; });
+    const r = $('lev'); r.max = mx; if (+r.value !== levSel) r.value = levSel; r.style.setProperty('--p', ((levSel - 1) / (mx - 1) * 100) + '%');
+    $('lev-val').textContent = 'x' + levSel;
+    $('mode-note').textContent = m !== 'future' ? (canFuture() ? 'Spot : tu achètes l\'actif au comptant, sans levier.' : 'Cet actif s\'achète au comptant uniquement.')
+      : dir === 'short' ? `Short : tu gagnes si le prix baisse. Liquidation si le prix monte de ${U.share(1 / levSel, 1)}.`
+      : levSel > 1 ? `Long : tu gagnes si le prix monte. Liquidation si le prix baisse de ${U.share(1 / levSel, 1)}.` : 'Long sans levier : la marge bloquée est égale à la taille de la position.';
+    const buy = $('btn-buy'), short = m === 'future' && dir === 'short';
+    buy.textContent = m === 'future' ? (short ? 'Short x' : 'Long x') + levSel : 'Acheter'; buy.classList.toggle('btn-red', short); buy.classList.toggle('btn-green', !short);
+    $('btn-sell').textContent = m === 'future' ? 'Clôturer' : 'Vendre';
+  }
+  $('mode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b || b.disabled) return; mode = b.dataset.mode; store('moneo.trade.mode', mode); drawStats(); });
+  $('dir').addEventListener('click', e => { const b = e.target.closest('[data-dir]'); if (!b || b.disabled) return; dirSel = b.dataset.dir; store('moneo.trade.dir', dirSel); drawMode(); });
+  $('lev').addEventListener('input', e => { levSel = +e.target.value; store('moneo.trade.lev', levSel); drawMode(); });
+  /* ================= Chat ================= */
+  function ctx() {
+    if (!coin) return { asset: null, snap: P.snapshot() };
+    const inst = M.get(coin), tf = simple() ? { label: period().label } : TC.tfByKey(tfKey), b = tc && barsKey === coin ? (simple() ? tc.bars() : vis) : [], last = M.price(coin);
+    return { asset: inst, tf: tf.label, tfLabel: 'sur la période affichée', open: b.length ? b[0].open : last, high: b.length ? Math.max(...b.map(x => x.high)) : last, low: b.length ? Math.min(...b.map(x => x.low)) : last, last, change: b.length && last ? last / b[0].open - 1 : 0, snap: P.snapshot() };
+  }
+  function drawChat() {
+    const log = $('chat-log'), d = S.data();
+    const msgs = d.chat.length ? d.chat : [{ role: 'ai', html: AI.greeting(user) }];
+    log.innerHTML = msgs.map(m => `<div class="bubble ${m.role === 'user' ? 'bubble-user' : 'bubble-ai'}">${m.role === 'user' ? U.esc(m.text) : m.html}</div>`).join('') + (limitNote ? `<div class="bubble bubble-ai">${U.aiLimitHTML()}</div>` : '') + (typing ? '<div class="bubble-typing">Moneo IA écrit</div>' : '');
+    { const q = U.aiQuotaHTML(); $('ai-left').innerHTML = q ? q + '. ' : ''; }
+    log.scrollTop = log.scrollHeight;
+    $('chat-ctx').textContent = !coin ? 'Aucun actif affiché' : simple() ? M.get(coin).name : `${M.get(coin).name}, bougies de ${TC.tfByKey(tfKey).label}`;
+    $('chat-suggest').innerHTML = (coin ? AI.suggestions(M.get(coin)) : ['Par quel actif commencer ?', 'ETF ou action, quelle différence ?', 'Analyse mon portefeuille']).map(t => `<button type="button" class="chip chip-sm" data-q="${U.esc(t)}">${U.esc(t)}</button>`).join('');
+  }
+  function pushAI(html) { if (!S.data().chat.length) S.pushChat({ role: 'ai', html: AI.greeting(user) }); S.pushChat({ role: 'ai', html }); }
+  async function ask(text) {
+    text = (text || '').trim(); if (!text || typing) return;
+    if (S.aiLeft() <= 0) { U.premium('ia'); return; }
+    S.countAiQuestion(); limitNote = false;
+    if (!S.data().chat.length) S.pushChat({ role: 'ai', html: AI.greeting(user) });
+    S.pushChat({ role: 'user', text }); typing = true; drawChat();
+    const { html } = await AI.ask(text, ctx(), S.data().chat.slice(0, -1));
+    S.pushChat({ role: 'ai', html }); typing = false; drawChat();
+  }
+  $('chat-form').addEventListener('submit', e => { e.preventDefault(); const i = $('chat-draft'); ask(i.value); i.value = ''; });
+  $('chat-suggest').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) ask(b.dataset.q); });
+  $('chat-reset').addEventListener('click', () => { S.clearChat(); limitNote = false; drawChat(); });
+  $('chat-log').addEventListener('click', e => { if (e.target.closest('[data-premium]')) U.premium('ia'); });
+
+  /* ================= Ouvrir ou fermer une position ================= */
+  /* Le mode choisi sur la page décide : Spot = opération au comptant, Future = Long ou Short avec le levier du curseur.
+     side 'buy' ouvre ou renforce, side 'sell' vend (Spot) ou clôture (Future). On saisit un montant ou une quantité. */
+  const numVal = el => { const v = parseFloat(String(el.value).replace(',', '.')); return v > 0 ? v : null; };
+  /* Vérifie un TP et un SL par rapport à un prix de référence. Renvoie un message d'erreur, ou '' */
+  function checkOrders(tp, sl, ref, short, liq) {
+    if (tp != null && (short ? tp >= ref : tp <= ref)) return short ? 'Pour un short, le take profit doit être sous le prix actuel.' : 'Le take profit doit être au-dessus du prix actuel.';
+    if (sl != null && (short ? sl <= ref : sl >= ref)) return short ? 'Pour un short, le stop loss doit être au-dessus du prix actuel.' : 'Le stop loss doit être sous le prix actuel.';
+    if (sl != null && liq > 0 && (short ? sl >= liq : sl <= liq)) return 'Le stop loss doit se déclencher avant le prix de liquidation.';
+    return '';
+  }
+  function openModal(side, forceFut) {
+    const inst = M.get(coin), snap = P.snapshot(), price = M.price(coin), unit = M.unitOf(inst), sym = MoneoFX.sym();
+    if (price == null) return;
+    const spot = snap.positions.find(x => x.coin === coin && !x.lev), lpos = snap.positions.find(x => x.coin === coin && x.lev);
+    const fut = forceFut != null ? !!forceFut : curMode() === 'future', open = side === 'buy';
+    const withLev = open ? fut : fut && !!lpos, pos = withLev ? lpos : spot;
+    const short = withLev && (open ? curDir() === 'short' : lpos.dir === 'short'), sgn = short ? -1 : 1;
+    const lev = open ? (fut ? levSel : 1) : (withLev ? lpos.lev : 1);
+    const maxQty = open ? snap.cash * lev / price : (pos ? pos.qty : 0), dec = 6;
+    /* Ce que rapporte la clôture de n unités d'une position Future : la part de marge, plus ou moins le résultat */
+    const closeValue = n => Math.max(0, lpos.margin * n / lpos.qty + sgn * n * (price - lpos.avg));
+    const liqAt = withLev && open && (short || lev > 1) ? price * (1 - sgn / lev) : 0;
+    const hasAmt = open || !withLev; // à la clôture d'un Future, on saisit une quantité ou une part
+    const easy = simple() && hasAmt; // mode Simple : on ne saisit qu'un montant
+    const title = open ? (withLev ? `${short ? 'Short' : 'Long'} en Future, levier ${P.levLabel(lev)}` : easy ? 'Acheter' : 'Acheter en Spot') : (withLev ? `Clôturer le ${short ? 'short' : 'long'}` : 'Vendre');
+    const green = open && !short;
+    const kv = (k, v, id) => `<div class="kv"><span>${k}</span><b class="num" ${id ? `id="${id}"` : ''}>${v}</b></div>`;
+    const host = $('modal-host');
+    host.innerHTML = `<div class="modal-backdrop" id="backdrop"><form class="modal ${easy ? 'simple-order' : ''}" id="modal-form" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="stack-sm" style="gap:4px"><span class="eyebrow" style="color:${green ? 'var(--green)' : 'var(--red)'}">${title}</span><h3 id="modal-title" class="row" style="gap:10px">${M.iconHTML(coin, 32)}${U.esc(inst.name)}</h3><span class="small muted-2">Prix actuel : <b class="num" style="color:var(--ink)">${M.fmtPrice(price)}</b> par ${unit.replace('(s)', '')}</span></div>
+      <div class="${hasAmt && !easy ? 'grid-2' : ''} amt-grid">
+        ${hasAmt ? `<label class="field">${open && withLev ? 'Marge à investir' : open ? 'Montant à investir' : 'Montant à vendre'} (${U.esc(sym)})<div class="qty-input"><input type="number" id="amt" min="0" step="any" placeholder="0" inputmode="decimal"></div></label>` : ''}
+        <label class="field field-qty">Quantité (${unit})<div class="qty-input"><input type="number" id="qty" min="0" step="any" placeholder="0" inputmode="decimal"><button type="button" class="btn btn-ivory btn-sm" id="max">${open ? 'Max' : 'Tout'}</button></div></label>
+      </div>
+      ${open ? `<div class="row wrap" style="gap:6px">${[0.01, 0.05, 0.1, 0.25].map(f => S.start() * f).filter(v => v <= snap.cash).map(v => `<button type="button" class="chip chip-sm" data-amt="${v}">${U.money(v, 0)}</button>`).join('')}${easy ? '<button type="button" class="chip chip-sm" data-frac="1">Max</button>' : ''}</div>` : `<div class="row wrap" style="gap:6px">${[0.25, 0.5, 1].map(f => `<button type="button" class="chip chip-sm" data-frac="${f}">${f === 1 ? 'Tout' : (f * 100) + ' %'}</button>`).join('')}</div>`}
+      ${open && withLev ? `<div class="grid-2 amt-grid">
+        <label class="field">Take profit, facultatif<div class="qty-input"><input type="number" id="tp" min="0" step="any" placeholder="Prix de sortie en gain" inputmode="decimal" value="${lpos && lpos.tp != null ? lpos.tp : ''}"></div></label>
+        <label class="field">Stop loss, facultatif<div class="qty-input"><input type="number" id="sl" min="0" step="any" placeholder="Prix de sortie en perte" inputmode="decimal" value="${lpos && lpos.sl != null ? lpos.sl : ''}"></div></label>
+      </div>` : ''}
+      <div class="stack-sm" style="gap:6px">
+        ${open && withLev ? kv('Taille de la position', U.money(0), 'size') : ''}
+        ${easy ? kv('Quantité', '0', 'qshow') : ''}
+        ${kv(open ? (withLev ? 'Marge bloquée' : 'Coût total') : 'Montant encaissé', U.money(0), 'total')}
+        ${!open && withLev ? kv('Dont gain ou perte', U.signed(0), 'res') : ''}
+        ${kv(open ? 'Liquidités disponibles' : 'Quantité détenue', open ? U.money(snap.cash) : U.qty(maxQty))}
+        ${open && withLev ? `<div class="kv"><span>Prix de liquidation</span><b class="num" style="color:#E08A2E">${liqAt > 0 ? M.fmtPrice(liqAt) : 'Aucun'}</b></div>` : ''}
+        ${kv("Liquidités après l'opération", U.money(snap.cash), 'after')}
+      </div>
+      ${open && withLev && (short || lev > 1) ? `<p class="lev-note">${short ? `Avec un short, tu gagnes quand le prix baisse et tu perds quand il monte. Une hausse de ${U.share(1 / lev)} du prix te fait perdre toute la marge.` : `Avec un levier ${P.levLabel(lev)}, tes gains et tes pertes sont multipliés par ${lev}. Une baisse de ${U.share(1 / lev)} du prix te fait perdre toute la marge.`} <a href="${MoneoData.courseById('effet-de-levier').href}">Comprendre le levier</a></p>` : ''}
+      <p class="field-error" id="modal-err" hidden></p>
+      <div class="row" style="gap:8px;justify-content:flex-end"><button type="button" class="btn btn-outline" id="cancel">Annuler</button><button type="submit" class="btn liquid ${green ? 'btn-green' : 'btn-red'}" id="confirm" disabled>${open ? (withLev ? `Ouvrir le ${short ? 'short' : 'long'}` : 'Confirmer l\'achat') : withLev ? 'Confirmer la clôture' : 'Confirmer la vente'}</button></div>
+      <p class="note">Opération fictive, au prix actuel du marché.</p>
+    </form></div>`;
+    const qtyEl = $('qty'), amtEl = $('amt'), err = $('modal-err'), confirm = $('confirm');
+    const perUnit = open ? price / lev : price; // ce que coûte ou rapporte une unité, dans la devise du compte
+    const update = from => {
+      if (from === 'amt' && amtEl) { const a = numVal(amtEl) || 0; qtyEl.value = a ? (Math.floor(a / perUnit * 10 ** dec) / 10 ** dec).toString() : ''; }
+      const n = numVal(qtyEl) || 0, size = n * price, okSell = !open && n <= maxQty + 1e-9;
+      const tot = open ? size / lev : withLev ? (okSell ? closeValue(n) : 0) : size;
+      if (from !== 'amt' && amtEl) amtEl.value = n ? (Math.round(n * perUnit * 100) / 100).toString() : '';
+      $('total').textContent = U.money(tot); if ($('size')) $('size').textContent = U.money(size);
+      if ($('qshow')) $('qshow').textContent = `${U.qty(n)} ${inst.symbol}`;
+      if ($('res')) { const r = okSell ? sgn * n * (price - lpos.avg) : 0; $('res').textContent = U.signed(r); $('res').style.color = pnlColor(r); }
+      $('after').textContent = U.money(open ? snap.cash - tot : snap.cash + tot);
+      let msg = ''; if (n <= 0) msg = ''; else if (open && tot > snap.cash + 1e-6) msg = withLev ? 'Pas assez de liquidités pour bloquer cette marge.' : 'Pas assez de liquidités pour cet achat.'; else if (!open && n > maxQty + 1e-9) msg = `Tu ne détiens que ${U.qty(maxQty)} ${unit}.`;
+      if (!msg && $('tp')) msg = checkOrders(numVal($('tp')), numVal($('sl')), price, short, liqAt);
+      err.textContent = msg; err.hidden = !msg; confirm.disabled = !(n > 0 && !msg);
+    };
+    const setQty = v => { qtyEl.value = (Math.floor(v * 10 ** dec) / 10 ** dec).toString(); update('qty'); };
+    qtyEl.addEventListener('input', () => update('qty'));
+    if (amtEl) amtEl.addEventListener('input', () => update('amt'));
+    ['tp', 'sl'].forEach(id => { if ($(id)) $(id).addEventListener('input', () => update('ord')); });
+    $('max').addEventListener('click', () => setQty(maxQty));
+    host.querySelectorAll('[data-amt]').forEach(b => b.addEventListener('click', () => { amtEl.value = b.dataset.amt; update('amt'); }));
+    host.querySelectorAll('[data-frac]').forEach(b => b.addEventListener('click', () => setQty(maxQty * +b.dataset.frac)));
+    $('cancel').addEventListener('click', close); $('backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') close(); });
+    document.addEventListener('keydown', escClose);
+    $('modal-form').addEventListener('submit', e => {
+      e.preventDefault(); const n = Math.round((numVal(qtyEl) || 0) * 10 ** dec) / 10 ** dec; if (!(n > 0)) return;
+      const before = P.snapshot(), live = M.price(coin), trade = { coin, side, qty: n, price: Math.round(live * 1e6) / 1e6, priceUsd: M.priceUSD(coin) };
+      if (withLev) { trade.lev = Math.round(lev * 100) / 100; trade.dir = short ? 'short' : 'long'; }
+      const orders = $('tp') ? { tp: numVal($('tp')), sl: numVal($('sl')) } : null;
+      S.addTrade(trade); if (orders) P.setOrders(coin, orders); P.cleanOrders();
+      const after = P.snapshot();
+      pushAI(P.debriefTrade(trade, before, after)); S.setLastSeen(after.total);
+      if (tc) tc.setTrades(S.data().trades.filter(t => t.coin === coin));
+      close(); drawStats(); drawChat();
+      U.toast(withLev ? (open ? `${short ? 'Short' : 'Long'} de ${U.money(n * live)} ouvert sur ${inst.symbol}, levier ${P.levLabel(lev)}` : `Position Future clôturée sur ${inst.symbol}`) : `${open ? 'Achat' : 'Vente'} de ${U.qty(n)} ${inst.symbol} pour ${U.money(n * live)}`);
+    });
+    setTimeout(() => (amtEl || qtyEl).focus(), 50);
+  }
+  /* Régler ou retirer le take profit et le stop loss de la position Future de l'actif affiché */
+  function openOrders() {
+    const snap = P.snapshot(), lp = snap.positions.find(x => x.coin === coin && x.lev), price = M.price(coin); if (!lp || price == null) return;
+    const short = lp.dir === 'short', host = $('modal-host');
+    host.innerHTML = `<div class="modal-backdrop" id="backdrop"><form class="modal" id="modal-form" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="stack-sm" style="gap:4px"><span class="eyebrow">Take profit et stop loss</span><h3 id="modal-title" class="row" style="gap:10px">${M.iconHTML(coin, 32)}${U.esc(lp.inst.name)}</h3><span class="small muted-2">${typeLabel(lp)}, entrée à <b class="num" style="color:var(--ink)">${M.fmtPrice(lp.avg)}</b>, prix actuel <b class="num" style="color:var(--ink)">${M.fmtPrice(price)}</b></span></div>
+      <label class="field">Take profit<div class="qty-input"><input type="number" id="tp" min="0" step="any" placeholder="${short ? 'Sous le prix actuel' : 'Au-dessus du prix actuel'}" inputmode="decimal" value="${lp.tp != null ? lp.tp : ''}"></div></label>
+      <label class="field">Stop loss<div class="qty-input"><input type="number" id="sl" min="0" step="any" placeholder="${short ? 'Au-dessus du prix actuel' : 'Sous le prix actuel'}" inputmode="decimal" value="${lp.sl != null ? lp.sl : ''}"></div></label>
+      <p class="small muted">La position se clôture toute seule quand le prix atteint l'un de ces niveaux. Laisse un champ vide pour ne pas placer d'ordre.${lp.liq > 0 ? ` Liquidation à ${M.fmtPrice(lp.liq)}.` : ''}</p>
+      <p class="field-error" id="modal-err" hidden></p>
+      <div class="row" style="gap:8px;justify-content:flex-end"><button type="button" class="btn btn-outline" id="cancel">Annuler</button><button type="submit" class="btn btn-green liquid" id="confirm">Enregistrer</button></div>
+    </form></div>`;
+    const err = $('modal-err'), check = () => { const msg = checkOrders(numVal($('tp')), numVal($('sl')), price, short, lp.liq); err.textContent = msg; err.hidden = !msg; $('confirm').disabled = !!msg; return !msg; };
+    $('tp').addEventListener('input', check); $('sl').addEventListener('input', check);
+    $('cancel').addEventListener('click', close); $('backdrop').addEventListener('click', e => { if (e.target.id === 'backdrop') close(); });
+    document.addEventListener('keydown', escClose);
+    $('modal-form').addEventListener('submit', e => { e.preventDefault(); if (!check()) return; P.setOrders(coin, { tp: numVal($('tp')), sl: numVal($('sl')) }); close(); drawStats(); U.toast('Take profit et stop loss enregistrés'); });
+    check();
+  }
+  /* Positions Future fermées toutes seules : liquidation, stop loss ou take profit */
+  function checkLiquidations() {
+    const hit = P.settle(); if (!hit.length) return;
+    hit.forEach(p => { pushAI(p.why === 'liq' ? P.debriefLiquidation(p) : P.debriefAuto(p)); U.toast(p.why === 'liq' ? `Position liquidée sur ${p.inst.symbol}` : `${p.why === 'tp' ? 'Take profit' : 'Stop loss'} atteint sur ${p.inst.symbol}`, 5000); });
+    if (tc) tc.setTrades(S.data().trades.filter(t => t.coin === coin));
+    drawChat();
+  }
+  function escClose(e) { if (e.key === 'Escape') close(); }
+  function close() { $('modal-host').innerHTML = ''; document.removeEventListener('keydown', escClose); }
+  $('btn-buy').addEventListener('click', () => openModal('buy'));
+  $('btn-sell').addEventListener('click', () => openModal('sell'));
+  /* ================= Premier rendu et prix en direct ================= */
+  applyUx(); drawTfs(); drawIndMenu(); showView();
+  if (coin) await loadChart(); else { drawStats(); drawChat(); }
+  checkLiquidations();
+  { const d = S.data(), snap = P.snapshot(); if (d.lastSeen && snap.positions.length && Math.abs(snap.total - d.lastSeen.total) / d.lastSeen.total > 0.003 && Date.now() - d.lastSeen.ts > 3600e3) { pushAI(P.debriefNow(snap, d.lastSeen)); drawChat(); } S.setLastSeen(snap.total); }
+  setInterval(async () => {
+    try {
+      await M.refreshMids();
+      if (tc && coin) tc.live(M.price(coin));
+      checkLiquidations();
+      drawHeader(); drawStats(); refreshHome();
+      if (!picker.hidden) picker.querySelectorAll('.market-row').forEach(r => { const el = r.querySelector('.num'); if (el) el.textContent = M.fmtPrice(M.price(r.dataset.coin)); });
+    } catch (e) { /* on garde les derniers prix */ }
+  }, CFG.pollMs);
+})();
+</script>
+</body>
+</html>

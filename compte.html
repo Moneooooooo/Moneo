@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paramètres | Moneo</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="container-app settings" id="main">
+  <div class="stack" style="gap:20px">
+    <h1 class="display-sm">Paramètres</h1>
+    <nav class="settings-nav" id="snav" aria-label="Sections"></nav>
+    <button class="btn btn-sm" style="align-self:flex-start;color:var(--muted);padding-left:16px" id="btn-logout">Se déconnecter</button>
+  </div>
+  <div class="settings-main" id="smain"></div>
+</main>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(function () {
+  const U = MoneoUI, S = MoneoStore, D = MoneoData;
+  if (!U.requireAuth()) return;
+  U.header('compte');
+
+  const SECTIONS = ['Profil', 'Sécurité', 'Notifications', 'Préférences', 'Abonnement', 'Aide'];
+  const TOGGLES = [['daily', 'Rappel de leçon', 'Une notification par jour pour garder ton rythme.'], ['price', 'Alertes de prix', 'Quand un actif suivi varie de plus de 5 %.'], ['weekly', 'Résumé hebdomadaire', 'Ton portefeuille et tes progrès, chaque dimanche.'], ['news', 'Nouveautés Moneo', 'Nouveaux chapitres et fonctionnalités.']];
+  let section = decodeURIComponent(location.hash.slice(1)) || 'Profil';
+  if (!SECTIONS.includes(section)) section = 'Profil';
+  const nav = document.getElementById('snav'), main = document.getElementById('smain');
+
+  function drawNav() { nav.innerHTML = SECTIONS.map(s => `<button type="button" class="${s === section ? 'active' : ''}" data-s="${s}">${s}</button>`).join(''); }
+  document.addEventListener('moneo:theme', () => { if (section === 'Préférences') draw(); });
+  nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { section = b.dataset.s; history.replaceState(null, '', '#' + section); draw(); } });
+  document.getElementById('btn-logout').addEventListener('click', () => { S.logout(); location.href = 'connexion.html'; });
+
+  const viewedCount = () => D.LESSONS.filter(l => (S.data().progress[l.id] || {}).viewed).length;
+  const lvlLabel = u => u.level >= 2 ? 'Niveau 3' : u.level === 1 ? 'Niveau 2' : 'Niveau 1';
+  const since = u => new Date(u.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+  function draw() {
+    drawNav();
+    const u = S.user(), d = S.data();
+    let html = '';
+    if (section === 'Profil') {
+      html = `<form class="card card-pad stack-lg" id="form-profile" style="padding:32px">
+        <div class="row" style="gap:20px"><span class="avatar avatar-lg">${U.esc(U.initials(u))}</span><span class="grow stack-sm" style="gap:4px"><span class="h-row" style="font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.035em">${U.esc(U.fullName(u))}</span><span class="small muted-2">Membre depuis ${since(u)}, ${lvlLabel(u)}, ${viewedCount()} ${viewedCount() > 1 ? 'cours suivis' : 'cours suivi'}</span></span></div>
+        <div class="grid-2">
+          <label class="field">Prénom<input name="firstName" value="${U.esc(u.firstName)}" required></label>
+          <label class="field">Nom<input name="lastName" value="${U.esc(u.lastName || '')}"></label>
+          <label class="field">E-mail<span class="static">${U.esc(u.email)}</span></label>
+          <label class="field">Date de naissance<input type="date" name="birth" value="${U.esc(u.birth || '')}"></label>
+        </div>
+        <div class="stack-sm" style="gap:10px"><span class="small" style="font-weight:600">Niveau d'investisseur</span><div class="choice-row" id="levels" style="max-width:520px">${D.LEVELS.map((l, i) => `<button type="button" class="choice ${i === u.level ? 'active' : ''}" data-i="${i}">${l}</button>`).join('')}</div></div>
+        <div class="row"><button class="btn btn-dark liquid" type="submit">Enregistrer</button><span class="small muted-2" id="saved"></span></div>
+      </form>`;
+    } else if (section === 'Sécurité') {
+      html = `<div class="settings-block"><h3>Sécurité</h3>
+        <div class="settings-row"><span class="txt"><b>Mot de passe</b><span>Bientôt disponible</span></span><button class="btn btn-outline btn-sm" type="button" disabled>Modifier</button></div>
+        <div class="settings-row"><span class="txt"><b>Double authentification</b><span>Un code par SMS à chaque connexion</span></span><span class="badge">Bientôt</span></div>
+        <div class="settings-row"><span class="txt"><b>Appareils connectés</b><span>Cet appareil</span></span><button class="btn btn-outline btn-sm" type="button" disabled>Gérer</button></div>
+      </div>
+      <div class="settings-block"><h3>Données</h3>
+        <div class="settings-row"><span class="txt"><b>Recharger mon capital</b><span>${U.money(S.unit(), 0)} fictifs crédités tout de suite, pour ${S.RECHARGE_PRICE}. Tes positions et tes cours restent en place.</span></span><button class="btn btn-outline btn-sm" type="button" data-recharge>Recharger</button></div>
+        <div class="settings-row"><span class="txt"><b>Inviter un ami</b><span>Chaque ami inscrit avec ton lien te rapporte ${U.money(S.referralAmount(), 0)} fictifs. ${S.referrals().length} inscrit${S.referrals().length > 1 ? 's' : ''} pour le moment.</span></span><button class="btn btn-outline btn-sm" type="button" data-invite-open>Mon lien</button></div>
+        <div class="settings-row"><span class="txt"><b>Supprimer mon compte</b><span>Ton compte et tes données seront effacés.</span></span><button class="btn btn-sm" type="button" id="btn-delete" style="color:var(--red);font-weight:500">Supprimer</button></div>
+      </div>
+      `;
+    } else if (section === 'Notifications') {
+      html = `<div class="settings-block"><h3>Notifications</h3>${TOGGLES.map(([k, l, desc]) => `<div class="settings-row" style="cursor:pointer" data-tg="${k}"><span class="txt"><b>${l}</b><span>${desc}</span></span><span class="toggle ${d.notif[k] ? 'on' : ''}" role="switch" aria-checked="${!!d.notif[k]}"><i></i></span></div>`).join('')}</div>
+`;
+    } else if (section === 'Préférences') {
+      html = `<div class="settings-block"><h3>Préférences</h3>
+        <div class="settings-row"><span class="txt"><b>Apparence</b><span>Le mode sombre repose les yeux le soir. Tu peux aussi le changer depuis l'icône en haut de chaque page.</span></span><div class="seg-flat"><button type="button" class="${U.theme() === 'light' ? 'active' : ''}" data-theme-set="light">Clair</button><button type="button" class="${U.theme() === 'dark' ? 'active' : ''}" data-theme-set="dark">Sombre</button></div></div>
+        <div class="settings-row"><span class="txt"><b>Langue</b><span>Langue de l'interface. Les cours et les quiz restent en français pour le moment.</span></span><div class="seg-flat" translate="no">${U.LANGS.map(([k, l]) => `<button type="button" class="${U.lang() === k ? 'active' : ''}" data-lang-set="${k}">${l}</button>`).join('')}</div></div>
+        <div class="settings-row"><span class="txt"><b>Couleur des baisses</b><span>Couleur des bougies en baisse sur les graphiques.</span></span><div class="seg-flat" id="down-color"><button type="button" class="${(d.downColor || 'ink') === 'ink' ? 'active' : ''}" data-c="ink">Encre</button><button type="button" class="${d.downColor === 'red' ? 'active' : ''}" data-c="red">Rouge</button></div></div>
+        <div class="settings-row"><span class="txt"><b>Région et devise</b><span>Ton portefeuille est converti au taux du jour quand tu changes.</span></span><select id="ccy-select" class="ccy-select">${MoneoFX.REGIONS.map(r => `<option value="${r.ccy}" ${r.ccy === d.ccy ? 'selected' : ''}>${U.esc(r.label)} (${r.ccy})</option>`).join('')}</select></div>
+        <div class="settings-row"><span class="txt"><b>Capital reçu</b><span>L'argent fictif crédité sur ton compte depuis sa création : départ, recharges, bonus et parrainage.</span></span><span class="badge">${U.money(S.capital(), 0)}</span></div>
+      </div>`;
+    } else if (section === 'Abonnement') {
+      const prem = S.isPremium(), left = S.aiLeft(), u = S.user(), PAY = (window.MoneoConfig || {}).premium || {};
+      const since = u.premiumSince ? new Date(u.premiumSince).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      html = prem ? `<div class="card" style="padding:32px"><div class="stack-lg">
+        <div class="stack-sm"><span class="badge-green" style="align-self:flex-start">Premium actif</span><h3 class="h-row">Tout Moneo est ouvert.</h3><p class="muted">${since ? `Abonné depuis le ${since}. ` : ''}4,99 € par mois, sans engagement.</p></div>
+        <ul class="checks"><li>15 chapitres, soit 300 cours</li><li>Tous les actifs du simulateur</li><li>Moneo IA sans limite de questions</li><li>${U.money(S.unit(), 0)} fictifs en plus</li><li>La compétition du mois</li></ul>
+        ${u.stripe ? `<div class="settings-row" style="padding:0"><span class="txt"><b>Gérer mon abonnement</b><span>${PAY.portalUrl ? 'Change ta carte, retrouve tes factures ou arrête ton abonnement. Ton portefeuille et ta progression sont conservés.' : 'Pour arrêter ton abonnement, écris à l\'équipe Moneo.'}</span></span>${PAY.portalUrl ? `<a class="btn btn-outline btn-sm" href="${U.esc(PAY.portalUrl)}" target="_blank" rel="noopener">Gérer</a>` : ''}</div>` : `<div class="settings-row" style="padding:0"><span class="txt"><b>Arrêter Premium</b><span>Tu repasses en offre gratuite. Ton portefeuille et ta progression sont conservés.</span></span><button class="btn btn-outline btn-sm" type="button" id="btn-cancel">Arrêter</button></div>`}
+      </div></div>` : `<div class="stack">
+        <a class="premium-card premium-card-wide" href="premium.html?from=compte">
+          <span class="pw-tag">Premium</span>
+          <b class="pc-title">Ouvre les 15 chapitres, tous les actifs et Moneo IA sans limite.</b>
+          <span class="pc-foot"><span class="pc-price"><b>4,99 €</b> par mois, sans engagement</span><span class="btn btn-green btn-lg liquid">Passer à Premium</span></span>
+        </a>
+        <div class="card" style="padding:32px"><div class="stack">
+          <div class="stack-sm"><h3 class="h-row">Ton offre actuelle : Gratuit</h3><p class="muted">Il te reste ${left} question${left > 1 ? 's' : ''} à Moneo IA aujourd'hui.</p></div>
+          <div class="grid-2">
+            <div class="plan current"><span class="mono">Gratuit</span><span class="price">0 €</span><ul><li>Les 3 chapitres de base</li><li>Le simulateur avec les actifs les plus suivis</li><li>2 questions par jour à Moneo IA</li><li>${U.money(S.unit(), 0)} fictifs à la création du compte</li><li>La compétition du mois</li></ul></div>
+            <div class="plan plan-up"><span class="mono">Premium</span><span class="price">4,99 € <span class="small muted-2" style="font-family:var(--body);font-weight:400;letter-spacing:0">par mois</span></span><ul><li>15 chapitres, soit 300 cours</li><li>Tous les actifs du simulateur</li><li>Moneo IA sans limite de questions</li><li>${U.money(S.unit(), 0)} fictifs en plus</li><li>La compétition du mois</li></ul><a class="btn btn-green btn-sm liquid" href="premium.html?from=compte" style="align-self:flex-start;margin-top:6px">Passer à Premium</a></div>
+          </div>
+        </div></div>
+      </div>`;
+    } else {
+      html = `<div class="settings-block"><h3>Aide</h3>
+        <div class="settings-row"><span class="txt"><b>Est-ce que j'investis de l'argent réel ?</b><span>Non. Ton argent est fictif, seuls les prix sont réels.</span></span></div>
+        <div class="settings-row"><span class="txt"><b>Moneo me dit quoi acheter ?</b><span>Non. Moneo explique le fonctionnement des placements, mais ne recommande aucun achat.</span></span></div>
+        <div class="settings-row"><span class="txt"><b>Comment est calculée ma progression ?</b><span>C'est la part des cours que tu as ouverts.</span></span></div>
+        <div class="settings-row"><span class="txt"><b>Les prix sont-ils réels ?</b><span>Oui, ils suivent les marchés en temps réel. Les cryptos bougent jour et nuit, les actions aux heures d'ouverture de la Bourse.</span></span></div>
+        <div class="settings-row"><span class="txt"><b>Contact</b><span>Une question ? Écris à l'équipe Moneo.</span></span></div>
+      </div>`;
+    }
+    main.innerHTML = html;
+    bind();
+  }
+  function bind() {
+    const f = document.getElementById('form-profile');
+    if (f) {
+      let level = S.user().level;
+      f.querySelector('#levels').addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) { level = +b.dataset.i; f.querySelectorAll('.choice').forEach(x => x.classList.toggle('active', +x.dataset.i === level)); } });
+      f.addEventListener('submit', e => { e.preventDefault(); const fd = new FormData(f); S.updateProfile(p => { p.firstName = (fd.get('firstName') || '').trim() || p.firstName; p.lastName = (fd.get('lastName') || '').trim(); p.birth = fd.get('birth'); p.level = level; }); U.header('compte'); draw(); U.toast('Profil enregistré'); });
+    }
+    main.querySelectorAll('[data-tg]').forEach(row => row.addEventListener('click', () => { const k = row.dataset.tg; S.update(d => { d.notif[k] = !d.notif[k]; }); draw(); }));
+    const cs = document.getElementById('ccy-select');
+    if (cs) cs.addEventListener('change', async () => { await MoneoFX.load(); const d = S.data(); if (d.trades.length && !confirm(`Convertir ton portefeuille en ${MoneoFX.info(cs.value).name} au taux du jour ?`)) { cs.value = d.ccy; return; } S.setCurrency(cs.value); location.reload(); });
+    const dc = document.getElementById('down-color');
+    if (dc) dc.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.update(d => { d.downColor = b.dataset.c; }); draw(); } });
+
+
+    const del = document.getElementById('btn-delete');
+    if (del) del.addEventListener('click', () => { if (confirm('Supprimer définitivement ce compte et ses données ?')) { S.deleteAccount(); location.href = 'connexion.html'; } });
+    const pm = document.getElementById('btn-cancel');
+    if (pm) pm.addEventListener('click', () => { if (confirm('Arrêter Premium et repasser en offre gratuite ?')) { S.cancelPremium(); U.header('compte'); draw(); U.toast('Tu es repassé en offre gratuite'); } });
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

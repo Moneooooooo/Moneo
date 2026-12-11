@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon | Moneo</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="container-app page" style="padding-top:24px">
+  <div class="stack" id="lesson" style="gap:16px;max-width:1100px;margin:0 auto"></div>
+</main>
+<div id="footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/moneo3d.js"></script>
+<script>
+(async function () {
+  const U = MoneoUI, S = MoneoStore, D = MoneoData;
+  if (!U.requireAuth()) return;
+  U.header('cours'); U.footer();
+  const params = new URLSearchParams(location.search);
+  /* ?l= ouvre un cours, ?c= ouvre un chapitre (ou un cours, pour les anciens liens) */
+  const target = D.courseById(params.get('l') || params.get('c')) || D.COURSES[0];
+  const lesson = target.lessons ? null : target, c = lesson ? D.chapterOf(lesson) : target;
+  const host = document.getElementById('lesson'), prog = () => S.data().progress;
+  const pad = n => String(n).padStart(2, '0');
+
+  /* Chapitre réservé à Premium : on envoie vers la page de l'offre */
+  if (!c.free && !S.isPremium()) {
+    const lastFree = D.COURSES[D.FREE_CHAPTERS - 1];
+    const doneFree = lastFree.lessons.every(l => (prog()[l.id] || {}).viewed);
+    location.replace(U.premiumUrl(doneFree ? 'suite' : 'chapitre', { c: c.id }));
+    return;
+  }
+  const idx = D.COURSES.indexOf(c), nextCh = D.COURSES[idx + 1], prevCh = D.COURSES[idx - 1];
+
+  /* ================= Page d'un chapitre : ses 20 cours ================= */
+  if (!lesson) {
+    document.title = c.title + ' | Moneo';
+    const p = prog(), done = c.lessons.filter(l => p[l.id] && p[l.id].quiz).length, pct = S.chapterProgress(c);
+    const todo = c.lessons.find(l => p[l.id] && !p[l.id].quiz) || c.lessons.find(l => !p[l.id]) || c.lessons[0];
+    const state = l => { const x = p[l.id]; return !x ? '' : x.quiz ? `<span class="badge-green">${x.quiz.score} / ${x.quiz.total}</span>` : '<span class="badge">Quiz à faire</span>'; };
+    host.innerHTML = `
+      <div class="row-between wrap" style="padding-bottom:4px"><a class="small" href="cours.html" style="color:var(--muted)">Tous les chapitres</a><span class="small muted-2">Chapitre ${c.chapter} sur ${D.COURSES.length}</span></div>
+      <div class="lesson-hero has-img">
+        <div class="visual visual-img" style="background-image:url('${c.img}')"></div>
+        <div class="text">
+          <div class="course-meta"><span class="cat">Chapitre ${c.chapter}</span><span class="lvl">${c.level}</span></div>
+          <h1 class="display-sm">${U.esc(c.title)}</h1>
+          <p class="muted" style="font-size:16px">${U.esc(c.desc)}</p>
+          <span class="muted" style="font-size:15px">${c.lessons.length} cours de ${c.lessons[0].dur} minutes, chacun avec son quiz</span>
+          <div class="row"><div class="progress"><i style="width:${pct}%"></i></div><span class="small" style="font-weight:600;white-space:nowrap">${done} / ${c.lessons.length}</span></div>
+          <a class="btn btn-dark liquid" style="align-self:flex-start;padding:14px 24px" href="${todo.href}">${pct ? 'Continuer' : 'Commencer'} : ${U.esc(todo.title)}</a>
+        </div>
+      </div>
+      <section class="lesson-section">
+        <div class="row-between wrap"><h2>Les ${c.lessons.length} cours</h2><span class="small muted-2">${c.dur} min au total</span></div>
+        <div class="lesson-list">${c.lessons.map(l => `<a class="lesson-row ${p[l.id] && p[l.id].quiz ? 'is-done' : ''} ${l === todo ? 'is-next' : ''}" href="${l.href}"><span class="n">${pad(l.n)}</span><span class="t">${U.esc(l.title)}</span>${state(l)}<span class="d">${l.dur} min</span></a>`).join('')}</div>
+      </section>
+      <div class="row-between wrap" style="padding:8px 0 24px">
+        ${prevCh ? `<a class="btn btn-light" href="${prevCh.href}">${U.esc(prevCh.title)}</a>` : '<span></span>'}
+        ${nextCh ? `<a class="btn btn-dark liquid" href="${nextCh.href}">Chapitre suivant : ${U.esc(nextCh.title)}</a>` : '<a class="btn btn-dark liquid" href="trade.html">Mettre en pratique dans Trade</a>'}
+      </div>`;
+    return;
+  }
+
+  /* ================= Page d'un cours ================= */
+  document.title = lesson.title + ' | Moneo';
+  host.innerHTML = '<div class="empty card">Chargement du cours</div>';
+  let L;
+  try { L = (await D.loadChapter(c.chapter))[lesson.id]; } catch (e) { L = null; }
+  if (!L) { host.innerHTML = `<div class="empty card">Ce cours n'a pas pu être chargé. <a class="link" href="${c.href}">Revenir au chapitre</a></div>`; return; }
+  S.markViewed(lesson.id);
+  const saved = (prog()[lesson.id] || {}).quiz || null;
+  const prev = c.lessons[lesson.n - 2], next = c.lessons[lesson.n];
+  const letters = 'ABCD';
+  const nextBtn = next
+    ? `<a class="btn btn-dark liquid" href="${next.href}">Cours suivant : ${U.esc(next.title)}</a>`
+    : nextCh ? `<a class="btn btn-dark liquid" href="${nextCh.href}">Chapitre suivant : ${U.esc(nextCh.title)}</a>` : '<a class="btn btn-dark liquid" href="trade.html">Mettre en pratique dans Trade</a>';
+
+  host.innerHTML = `
+    <div class="row-between wrap" style="padding-bottom:4px"><a class="small" href="${c.href}" style="color:var(--muted)">Chapitre ${c.chapter} : ${U.esc(c.title)}</a><span class="small muted-2">Cours ${lesson.n} sur ${c.lessons.length}</span></div>
+    <div class="lesson-hero has-img">
+      <div class="visual visual-img" style="background-image:url('${lesson.img}')" role="img" aria-label="Illustration du cours"></div>
+      <div class="text">
+        <div class="course-meta"><span class="cat">${U.esc(c.title)}</span><span class="lvl">${c.level}</span></div>
+        <h1 class="display-sm">${U.esc(lesson.title)}</h1>
+        <span class="muted" style="font-size:16px">${lesson.dur} min de lecture, quiz de ${L.q.length} questions</span>
+        <div class="lesson-dots" aria-hidden="true">${c.lessons.map(l => `<i class="${l === lesson ? 'on' : (prog()[l.id] || {}).quiz ? 'done' : ''}"></i>`).join('')}</div>
+      </div>
+    </div>
+
+    <section class="lesson-section"><h2>Objectifs</h2><ul class="checks">${L.o.map(o => `<li>${U.esc(o)}</li>`).join('')}</ul></section>
+
+    <section class="lesson-section"><h2>Le cours</h2><div class="prose">${L.b.map(p => `<p>${U.esc(p)}</p>`).join('')}</div></section>
+
+    <section class="lesson-section"><h2>Exemple concret</h2><div class="example"><div class="prose"><p>${U.esc(L.e)}</p></div></div></section>
+
+    <section class="lesson-section" style="background:var(--ink);color:var(--bg)"><h2>À retenir</h2><div class="keypoints">${L.p.map((p, i) => `<div class="keypoint keypoint-dark"><b>${pad(i + 1)}</b>${U.esc(p)}</div>`).join('')}</div></section>
+
+    <section class="lesson-section" id="quiz">
+      <div class="row-between wrap"><h2>Quiz</h2><span class="small muted-2">${L.q.length} questions</span></div>
+      <div id="quiz-body"></div>
+    </section>
+
+    ${L.t.length ? `<section class="lesson-section"><h2>Lexique de ce cours</h2><div class="lesson-terms">${L.t.map(t => `<div class="lesson-term"><b>${U.esc(t.term)}</b><span>${U.esc(t.def)}</span></div>`).join('')}</div></section>` : ''}
+
+    <div class="row-between wrap" style="padding:8px 0 24px">
+      ${prev ? `<a class="btn btn-light" href="${prev.href}">${U.esc(prev.title)}</a>` : `<a class="btn btn-light" href="${c.href}">Retour au chapitre</a>`}
+      ${nextBtn}
+    </div>`;
+
+  /* ---------- Quiz ---------- */
+  const qb = document.getElementById('quiz-body');
+  let answers = L.q.map(() => null), submitted = false, best = saved;
+  function drawQuiz() {
+    const score = submitted ? answers.filter((a, i) => a === L.q[i].a).length : 0;
+    qb.innerHTML = (best && !submitted ? `<div class="row wrap" style="padding-bottom:14px;color:var(--muted-2);font-size:14px"><span class="badge-green">Déjà fait : ${best.score} / ${best.total}</span><span>Tu peux le refaire, ton meilleur score est conservé.</span></div>` : '') +
+      L.q.map((qq, i) => `<div class="quiz-q">
+        <div class="q">${i + 1}. ${U.esc(qq.q)}</div>
+        ${qq.o.map((o, j) => { let cls = ''; if (submitted) { if (j === qq.a) cls = 'correct'; else if (answers[i] === j) cls = 'wrong'; } else if (answers[i] === j) cls = 'selected'; return `<button type="button" class="quiz-opt ${cls}" data-q="${i}" data-o="${j}" ${submitted ? 'disabled' : ''}><span class="letter">${letters[j]}</span><span>${U.esc(o)}</span></button>`; }).join('')}
+        ${submitted ? `<div class="quiz-explain"><b>${answers[i] === qq.a ? 'Bonne réponse.' : 'Pas tout à fait.'}</b> ${U.esc(qq.x)}</div>` : ''}
+      </div>`).join('') +
+      (submitted
+        ? `<div class="quiz-result"><span class="score">${score} / ${L.q.length}</span><div class="stack-sm" style="gap:4px"><b style="font-size:17px">${score === L.q.length ? 'Parfait, tu as tout compris.' : score >= 2 ? 'Bien joué, relis le point manqué.' : 'Relis le cours et retente.'}</b><span style="font-size:14px;opacity:.75">Score enregistré dans ton dashboard.</span></div><span class="row" style="margin-left:auto;gap:8px"><button type="button" class="btn btn-ivory btn-sm" id="retry">Refaire</button>${next ? `<a class="btn btn-green btn-sm" href="${next.href}">Cours suivant</a>` : ''}</span></div>`
+        : `<div class="row" style="padding-top:18px"><button type="button" class="btn btn-dark liquid" id="submit" ${answers.some(a => a === null) ? 'disabled' : ''}>Valider mes réponses</button><span class="small muted-2">${answers.filter(a => a !== null).length} / ${L.q.length} répondues</span></div>`);
+  }
+  qb.addEventListener('click', e => {
+    const o = e.target.closest('.quiz-opt'); if (o && !submitted) { answers[+o.dataset.q] = +o.dataset.o; drawQuiz(); return; }
+    if (e.target.id === 'submit') {
+      submitted = true; const score = answers.filter((a, i) => a === L.q[i].a).length;
+      if (!best || score >= best.score) { S.saveQuiz(lesson.id, score, L.q.length); best = { score, total: L.q.length }; }
+      drawQuiz(); document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (e.target.id === 'retry') { submitted = false; answers = L.q.map(() => null); drawQuiz(); }
+  });
+  drawQuiz();
+  if (location.hash === '#quiz') document.getElementById('quiz').scrollIntoView({ block: 'start' });
+})();
+</script>
+</body>
+</html>

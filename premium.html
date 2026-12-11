@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium | Moneo</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/i18n.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="container-app page pw" id="pw"></main>
+<div id="pw-bar-host"></div>
+<div id="pw-modal"></div>
+<div id="footer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/currency.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+(function () {
+  const U = MoneoUI, S = MoneoStore, D = MoneoData, CFG = (window.MoneoConfig || {}).premium || {};
+  if (!U.requireAuth()) return;
+  const params = new URLSearchParams(location.search);
+  const from = params.get('from') || '', t0 = D.courseById(params.get('c')), chap = t0 ? (t0.lessons ? t0 : D.chapterOf(t0)) : null;
+  /* Où aller ensuite : seule une page du site est acceptée */
+  const safe = p => (p && /^[a-z]+\.html([?#].*)?$/i.test(p) && !/^premium\.html/i.test(p)) ? p : 'dashboard.html';
+  const next = safe(params.get('next'));
+  const asset = /^[\w:.\-]{1,24}$/.test(params.get('a') || '') ? params.get('a') : '';
+  let after = chap ? `lecon.html?c=${chap.id}` : asset ? `trade.html?a=${encodeURIComponent(asset)}` : next; // une fois abonné
+  const back = /^lecon\.html/.test(next) ? 'cours.html' : next;               // « plus tard »
+  const main = document.getElementById('pw'), $ = id => document.getElementById(id);
+  const user = S.user(), PRICE = S.PREMIUM_PRICE;
+  const lockedList = D.COURSES.filter(c => !c.free), nLocked = lockedList.length, nAll = D.COURSES.length;
+
+  /* ---------- Retour de Stripe ----------
+     On n'active Premium que si ce compte a bien lancé un paiement et si Stripe renvoie une session.
+     Avec verifyUrl, le Worker confirme en plus auprès de Stripe que la session est payée. */
+  const sid = params.get('session_id') || '', pend = S.pendingCheckout();
+  const isRecharge = !!pend && pend.kind === 'recharge';
+  if (params.get('paid') === '1' && pend && /^cs_(test|live)_\w+$/.test(sid) && (isRecharge ? !!CFG.rechargeUrl : !!CFG.checkoutUrl && !S.isPremium())) {
+    const welcome = isRecharge ? safe(pend.after) : 'premium.html?welcome=1&next=' + encodeURIComponent(safe(pend.after));
+    const fail = () => location.replace('premium.html?payment=failed');
+    /* Paiement confirmé : recharge de capital ou abonnement, selon ce que ce compte avait lancé */
+    const grant = sub => { if (isRecharge) { S.recharge({ session: sid }); U.flash(U.money(S.unit(), 0) + ' fictifs ajoutés à ton capital.'); } else S.subscribe({ session: sid, subscription: sub || '' }); S.clearCheckout(); location.replace(welcome); };
+    if (!CFG.verifyUrl) { grant(''); return; }
+    U.header(''); U.footer();
+    main.innerHTML = '<section class="pw-hero"><div class="pw-hero-text"><span class="pw-tag">Paiement</span><h1>Vérification du paiement</h1><p class="pw-lead">Cela prend quelques secondes.</p></div></section>';
+    fetch(CFG.verifyUrl.replace(/\/+$/, '') + '/stripe/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sid, ref: pend.ref }) })
+      .then(r => r.json().then(j => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => { if (!ok || !j.paid) return fail(); grant(j.subscription); })
+      .catch(fail);
+    return;
+  }
+  const payFailed = params.get('payment') === 'failed';
+
+  /* ---------- Déjà abonné ---------- */
+  function drawMember(fresh) {
+    U.header('');
+    document.title = 'Premium | Moneo';
+    $('pw-bar-host').innerHTML = ''; $('pw-modal').innerHTML = '';
+    const since = user.premiumSince || (S.user() || {}).premiumSince;
+    main.innerHTML = `<section class="pw-hero pw-done">
+      <div class="pw-hero-text">
+        <span class="pw-tag">Premium actif</span>
+        <h1>${fresh ? `Bienvenue dans Premium, ${U.esc(user.firstName)}.` : 'Tu es en Premium.'}</h1>
+        <p class="pw-lead">Les ${nAll} chapitres, tous les actifs du simulateur et Moneo IA sans limite de questions sont ouverts. ${U.money(S.unit(), 0)} fictifs ont été ajoutés à ton portefeuille.</p>
+        <div class="row wrap" style="gap:10px">
+          <a class="btn btn-green btn-lg liquid" href="${fresh ? after : 'cours.html'}">${fresh && /^lecon\.html/.test(after) ? 'Ouvrir le chapitre' : fresh ? 'Continuer' : 'Voir les chapitres'}</a>
+          <a class="btn btn-ghost-light btn-lg" href="compte.html#Abonnement">Gérer mon offre</a>
+        </div>
+        ${since ? `<span class="pw-note">Abonnement actif depuis le ${new Date(since).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}, ${PRICE} par mois.</span>` : ''}
+      </div>
+      <div class="pw-stats">
+        <a class="pw-stat" href="cours.html"><b>${nAll}</b><span>chapitres ouverts</span></a>
+        <a class="pw-stat" href="trade.html"><b>700+</b><span>actifs à trader</span></a>
+        <a class="pw-stat" href="ia.html"><b>Sans limite</b><span>questions à Moneo IA</span></a>
+      </div>
+    </section>`;
+  }
+  if (S.isPremium()) { drawMember(params.get('welcome') === '1'); U.footer(); return; }
+
+  /* ---------- Page de l'offre ---------- */
+  U.header(''); U.footer();
+  const CONTEXT = {
+    chapitre: { why: chap ? `Le chapitre ${chap.chapter}, « ${chap.title} », fait partie de Premium.` : 'Ce chapitre fait partie de Premium.', title: 'Ouvre ce chapitre et tout le parcours.' },
+    suite: { why: `Tu as terminé les ${D.FREE_CHAPTERS} chapitres gratuits.`, title: `Continue avec les ${nLocked} chapitres suivants.` },
+    actif: { why: 'Cet actif fait partie de Premium.', title: 'Entraîne-toi sur tous les actifs.' },
+    actifs: { why: 'Ton offre gratuite donne accès aux actifs les plus suivis.', title: 'Entraîne-toi sur tous les actifs.' },
+    ia: { why: `Tu as posé tes ${S.AI_FREE_PER_DAY} questions du jour à Moneo IA.`, title: 'Pose toutes tes questions, sans limite.' },
+  };
+  const ctx = CONTEXT[from] || { why: '', title: 'Tout Moneo, sans limite.' };
+  const viewedFree = D.LESSONS.filter(l => l.free && (S.data().progress[l.id] || {}).viewed).length;
+
+  const row = (label, free, prem) => `<div class="pw-row"><span>${label}</span><span class="f">${free}</span><span class="p">${prem}</span></div>`;
+  main.innerHTML = `
+    <section class="pw-hero">
+      <div class="pw-hero-text">
+        <span class="pw-tag">Premium</span>
+        ${payFailed ? '<p class="pw-alert" role="alert">Le paiement n\'a pas pu être confirmé. Si tu as été débité, écris à l\'équipe Moneo.</p>' : ''}
+        ${ctx.why ? `<p class="pw-why">${U.esc(ctx.why)}</p>` : ''}
+        <h1>${U.esc(ctx.title)}</h1>
+        <p class="pw-lead">${nAll} chapitres, tous les actifs du simulateur, Moneo IA sans limite de questions et ${U.money(S.unit(), 0)} fictifs en plus sur ton portefeuille.</p>
+        <div class="pw-price"><b>${PRICE}</b><span>par mois<br>Moins de 17 centimes par jour</span></div>
+        <div class="row wrap" style="gap:10px" id="pw-cta">
+          <button type="button" class="btn btn-green btn-lg liquid" data-go>Passer à Premium</button>
+          <a class="btn btn-ghost-light btn-lg" href="${back}">Plus tard</a>
+        </div>
+        <span class="pw-note">Sans engagement. Tu arrêtes quand tu veux depuis ton compte.</span>
+      </div>
+      <div class="pw-stats">
+        <div class="pw-stat"><b>${nAll}</b><span>chapitres au lieu de ${D.FREE_CHAPTERS}, soit 300 cours</span></div>
+        <div class="pw-stat"><b>700+</b><span>actifs : actions, cryptos, indices, matières premières</span></div>
+        <div class="pw-stat"><b>Sans limite</b><span>questions à Moneo IA au lieu de ${S.AI_FREE_PER_DAY} par jour</span></div>
+      </div>
+    </section>
+
+    <section class="pw-block">
+      <div class="pw-head"><h2>Les ${nLocked} chapitres que Premium t'ouvre</h2><p>${viewedFree ? `Tu as déjà suivi ${viewedFree} cours gratuit${viewedFree > 1 ? 's' : ''}. ` : ''}Chaque chapitre compte 20 cours, chacun avec son quiz corrigé.</p></div>
+      <div class="pw-levels">${D.NIVEAUX.filter(n => lockedList.some(c => c.niveau === n.n)).map(n => `<div class="pw-level"><span class="mono">Niveau ${n.n}</span><b>${U.esc(n.title)}</b><ul>${lockedList.filter(c => c.niveau === n.n).map(c => `<li class="${chap && chap.id === c.id ? 'is-target' : ''}"><span class="n">${c.chapter}</span><span>${U.esc(c.title)}</span><small>${c.lessons.length} cours</small></li>`).join('')}</ul></div>`).join('')}</div>
+    </section>
+
+    <section class="pw-block">
+      <div class="pw-head"><h2>Gratuit ou Premium</h2><p>Tu gardes ton portefeuille et ta progression en changeant d'offre.</p></div>
+      <div class="pw-table card">
+        <div class="pw-row pw-row-head"><span></span><span class="f">Gratuit</span><span class="p">Premium</span></div>
+        ${row('Chapitres', `${D.FREE_CHAPTERS}`, `${nAll}, soit 300 cours`)}
+        ${row('Actifs du simulateur', 'Les plus suivis', 'Tous, plus de 700')}
+        ${row('Questions à Moneo IA', `${S.AI_FREE_PER_DAY} par jour`, 'Sans limite')}
+        ${row('Capital fictif', U.money(S.unit(), 0), U.money(S.unit() * 2, 0))}
+        ${row('Compétition du mois', 'Incluse', 'Incluse')}
+        ${row('Quiz et lexique', 'Inclus', 'Inclus')}
+        ${row('Classement', 'Inclus', 'Inclus')}
+        ${row('Prix', '0 €', `${PRICE} par mois`)}
+      </div>
+    </section>
+
+    <section class="pw-block pw-faq">
+      <div class="pw-head"><h2>Avant de t'abonner</h2></div>
+      <div class="faq">
+        <details><summary>Est-ce que je peux arrêter ?</summary><p>Oui, à tout moment depuis Mon compte, rubrique Abonnement. Il n'y a pas d'engagement.</p></details>
+        <details><summary>Est-ce que je perds ma progression si j'arrête ?</summary><p>Non. Ton portefeuille, tes quiz et tes chapitres suivis restent sur ton compte.</p></details>
+        <details><summary>Est-ce que Premium donne des conseils d'achat ?</summary><p>Non. Moneo explique le fonctionnement des placements et ne recommande aucun produit, quelle que soit l'offre.</p></details>
+      </div>
+    </section>
+
+    <section class="pw-final">
+      <h2>Prêt à ouvrir tout le parcours ?</h2>
+      <div class="pw-price"><b>${PRICE}</b><span>par mois<br>Sans engagement</span></div>
+      <button type="button" class="btn btn-green btn-lg liquid" data-go>Passer à Premium</button>
+    </section>`;
+
+  /* Barre qui reste visible quand le premier bouton sort de l'écran */
+  $('pw-bar-host').innerHTML = `<div class="pw-bar" id="pw-bar"><span><b>Premium</b> ${PRICE} par mois, sans engagement</span><button type="button" class="btn btn-green liquid" data-go>Passer à Premium</button></div>`;
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => $('pw-bar').classList.toggle('show', !es[0].isIntersecting)).observe($('pw-cta'));
+
+  /* Un clic suffit : le bouton envoie au paiement, ou active l'offre tant qu'aucun lien de paiement n'est renseigné */
+  document.addEventListener('click', e => { if (e.target.closest('[data-go]')) U.goPremium(after); });
+})();
+</script>
+</body>
+</html>
