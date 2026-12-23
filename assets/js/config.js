@@ -43,20 +43,24 @@ window.MoneoConfig = {
   /* Réseaux sociaux affichés en bas de la landing. Colle ici l'adresse complète de chaque compte (https://...).
      Tant qu'une adresse est vide, l'encart s'affiche avec la mention Bientôt, sans lien. */
   social: {
-    x: '',
-    instagram: '',
-    tiktok: '',
+    x: 'https://x.com/Moneoxyz',
+    instagram: 'https://www.instagram.com/moneo.lab/',
+    tiktok: 'https://www.tiktok.com/@moneo.app',
     linkedin: '',
   },
   /* Informations légales affichées dans les pages CGU, Confidentialité et Mentions légales.
-     À renseigner avant la mise en ligne : une valeur vide s'affiche « à compléter » dans la page. */
+     Une valeur vide s'affiche « à compléter » dans la page, sauf siret et mediator : vides, leur ligne n'est pas affichée.
+     Tant que email est vide, le contact affiché est contactLabel, avec un lien vers contactUrl.
+     À revoir le jour où une société est créée ou qu'un paiement est encaissé : nom, adresse, SIRET, e-mail et médiateur deviennent alors obligatoires. */
   legal: {
-    editor: '',        // nom de la personne ou de la société qui édite le site
-    status: '',        // forme juridique et capital, ou « particulier », « projet étudiant »
+    editor: "l'équipe du projet Moneo",   // nom de la personne ou de la société qui édite le site
+    status: 'projet étudiant, édité à titre non professionnel',   // forme juridique et capital, ou « particulier », « projet étudiant »
     siret: '',         // numéro SIRET ou RCS, s'il y en a un
-    address: '',       // adresse postale de l'éditeur
-    director: '',      // directeur ou directrice de la publication
+    address: 'adresse non publiée (éditeur non professionnel)',   // adresse postale de l'éditeur
+    director: "l'équipe du projet Moneo", // directeur ou directrice de la publication
     email: '',         // adresse de contact (questions, données personnelles, résiliation)
+    contactLabel: '@moneo.lab sur Instagram',
+    contactUrl: 'https://www.instagram.com/moneo.lab/',
     host: 'GitHub Pages (GitHub, Inc.)',          // nom de l'hébergeur du site
     hostAddress: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',   // adresse et téléphone de l'hébergeur
     mediator: '',      // médiateur de la consommation, obligatoire si l'abonnement est vendu à des particuliers

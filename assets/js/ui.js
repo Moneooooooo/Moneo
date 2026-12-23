@@ -74,7 +74,7 @@ window.MoneoUI = (function () {
     /* 'public' : même en-tête sur les pages publiques hors landing (pages légales), avec des liens vers la landing */
     if (active === 'home' || active === 'public') {
       const pre = active === 'public' ? 'index.html' : '';
-      const links = [[pre + '#app', "L'app"], [pre + '#marches', 'Marchés'], [pre + '#parcours', 'Parcours'], [pre + '#offres', 'Offres'], [pre + '#faq', 'FAQ']];
+      const links = [[pre + '#app', "L'app"], [pre + '#marches', 'Marchés'], [pre + '#parcours', 'Parcours'], [pre + '#offres', 'Offres'], [pre + '#faq', 'FAQ'], ['blog/', 'Blog']];
       const right = `<a href="connexion.html">Se connecter</a><a class="btn btn-dark liquid" href="connexion.html?mode=signup">Essayer gratuitement</a>`;
       host.innerHTML = `<header class="topnav topnav-sticky"><div class="container"><div class="topnav-inner">
         ${brand()}
@@ -162,14 +162,14 @@ window.MoneoUI = (function () {
     const legal = `<div class="col"><span class="brand" style="font-size:24px">moneo</span><span class="footer-legal">Moneo est une plateforme éducative. Rien sur ce site n'est un conseil en investissement. Investir comporte un risque de perte en capital.</span></div>`;
     const pre = kind === 'public' ? 'index.html' : '';
     const cols = kind === 'home' || kind === 'public'
-      ? `<div class="col"><b>Découvrir</b><a href="${pre}#app">L'app</a><a href="${pre}#marches">Marchés</a><a href="${pre}#parcours">Parcours</a><a href="${pre}#offres">Offres</a><a href="${pre}#faq">FAQ</a></div>
+      ? `<div class="col"><b>Découvrir</b><a href="${pre}#app">L'app</a><a href="${pre}#marches">Marchés</a><a href="${pre}#parcours">Parcours</a><a href="${pre}#offres">Offres</a><a href="${pre}#faq">FAQ</a><a href="blog/">Blog</a><a href="cours/">Les 300 cours</a></div>
       <div class="col"><b>Compte</b><a href="connexion.html?mode=signup">Créer un compte</a><a href="connexion.html">Se connecter</a></div>`
       : `<div class="col"><b>Produit</b><a href="cours.html">Cours</a><a href="trade.html">Trade</a><a href="ia.html">Moneo IA</a><a href="classement.html">Classement</a></div>
       <div class="col"><b>Compte</b><a href="compte.html">Mon compte</a><a href="compte.html#Abonnement">Mon offre</a><a href="premium.html">Premium</a></div>`;
     /* Réseaux sociaux : sur la landing et les pages publiques. Les liens se règlent dans config.js (social). */
     const soc = (window.MoneoConfig || {}).social || {};
     const NETS = [['x', 'X', '<path d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.3l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.7 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.2 4.7H5.4z"/>'], ['instagram', 'Instagram', '<path d="M7.5 2h9A5.5 5.5 0 0122 7.5v9a5.5 5.5 0 01-5.500 5.5h-9A5.5 5.5 0 012 16.5v-9A5.5 5.5 0 017.5 2zm0 2A3.5 3.5 0 004 7.5v9A3.5 3.5 0 007.5 20h9a3.5 3.5 0 003.5-3.5v-9A3.5 3.5 0 0016.5 4zM12 7.2a4.8 4.8 0 110 9.600 4.8 4.8 0 010-9.6zm0 2a2.8 2.8 0 100 5.600 2.8 2.8 0 000-5.6zm5.100-3.500a1.200 1.200 0 110 2.400 1.200 1.200 0 010-2.4z"/>'], ['tiktok', 'TikTok', '<path d="M16.6 2c.3 2.4 1.700 4.100 4.200 4.400v3.200c-1.500.1-2.900-.3-4.200-1.100v6.300c0 6.200-7.300 8.800-10.800 4.400-2.300-2.800-1-8 4.700-8.700v3.400c-.5.1-1 .2-1.400.4-1.200.5-1.900 1.300-1.700 2.800.4 2.900 5.700 3.700 5.300-1.900V2z"/>'], ['linkedin', 'LinkedIn', '<path d="M4.5 2.5a2 2 0 110 4 2 2 0 010-4zM2.800 8.500h3.400V21H2.800zm5.700 0h3.200v1.700c.5-.9 1.800-2 3.800-2 4 0 4.700 2.500 4.700 5.800V21h-3.400v-6.200c0-1.500 0-3.400-2.100-3.400s-2.400 1.600-2.400 3.300V21H8.500z"/>']];
-    const social = kind === 'home' || kind === 'public' ? `<div class="container"><div class="social-row" aria-label="Moneo sur les réseaux sociaux">${NETS.map(([k, name, path]) => { const url = /^https:\/\//.test(soc[k] || '') ? soc[k] : '', inner = `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg><span><b>${name}</b><small>${url ? 'Suis Moneo' : 'Bientôt'}</small></span>`; return url ? `<a class="social-card" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="social-card">${inner}</div>`; }).join('')}</div></div>` : '';
+    const social = kind === 'home' || kind === 'public' ? `<div class="container"><div class="social-row" aria-label="Moneo sur les réseaux sociaux">${NETS.filter(([k]) => !NETS.some(([j]) => /^https:\/\//.test(soc[j] || '')) || /^https:\/\//.test(soc[k] || '')).map(([k, name, path]) => { const url = /^https:\/\//.test(soc[k] || '') ? soc[k] : '', inner = `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg><span><b>${name}</b><small>${url ? 'Suis Moneo' : 'Bientôt'}</small></span>`; return url ? `<a class="social-card" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="social-card">${inner}</div>`; }).join('')}</div></div>` : '';
     host.innerHTML = `<footer class="site-footer">${social}<div class="container footer-grid">${legal}${cols}
       <div class="col"><b>Légal</b><a href="cgu.html">CGU</a><a href="confidentialite.html">Confidentialité</a><a href="mentions-legales.html">Mentions légales</a></div>
     </div></footer>`;

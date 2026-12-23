@@ -19,7 +19,7 @@
   <div class="legal-head">
     <span class="eyebrow">Légal</span>
     <h1>Mentions légales</h1>
-    <p>Dernière mise à jour le 9 décembre 2026.</p>
+    <p>Dernière mise à jour le 23 décembre 2026.</p>
     <nav class="legal-nav" aria-label="Pages légales"><a class="chip" href="cgu.html">CGU</a><a class="chip" href="confidentialite.html">Confidentialité</a><a class="chip" href="mentions-legales.html">Mentions légales</a></nav>
   </div>
 
@@ -28,7 +28,7 @@
     <dl>
       <dt>Éditeur</dt><dd data-legal="editor"></dd>
       <dt>Statut</dt><dd data-legal="status"></dd>
-      <dt>Immatriculation</dt><dd data-legal="siret"></dd>
+      <dt data-legal-if="siret">Immatriculation</dt><dd data-legal-if="siret" data-legal="siret"></dd>
       <dt>Adresse</dt><dd data-legal="address"></dd>
       <dt>Directeur de la publication</dt><dd data-legal="director"></dd>
       <dt>Contact</dt><dd data-legal="email"></dd>
@@ -67,7 +67,7 @@
 
   <section>
     <h2>Litiges</h2>
-    <p>Le site est soumis au droit français. En cas de désaccord, écris-nous d'abord à l'adresse de contact indiquée plus haut. Si aucune solution n'est trouvée, tu peux saisir gratuitement le médiateur de la consommation dont relève l'éditeur : <span data-legal="mediator"></span>.</p>
+    <p>Le site est soumis au droit français. En cas de désaccord, écris-nous d'abord au contact indiqué plus haut.<span data-legal-if="mediator"> Si aucune solution n'est trouvée, tu peux saisir gratuitement le médiateur de la consommation dont relève l'éditeur : <span data-legal="mediator"></span>.</span></p>
   </section>
 </main>
 <div id="footer"></div>

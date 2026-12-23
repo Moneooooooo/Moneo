@@ -26,7 +26,12 @@ puis ouvrir http://localhost:8765/
 | `assets/data` | Cours et lexique |
 | `assets/i18n` | Traductions anglaise et espagnole |
 | `assets/img` | Images |
+| `blog/` | Articles du blog et leur page d'index |
+| `cours/` | Page publique de chacun des 300 cours et catalogue |
+| `sitemap.xml`, `robots.txt` | Plan du site pour les moteurs de recherche |
 | `proxy/` | Relais Cloudflare Worker de Moneo IA et marche à suivre Stripe |
+
+Les dossiers `blog/` et `cours/`, ainsi que `sitemap.xml` et `robots.txt`, sont générés par un script. Ils ne se modifient pas à la main.
 
 ## Réglages
 
