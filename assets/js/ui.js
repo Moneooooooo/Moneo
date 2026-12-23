@@ -74,7 +74,7 @@ window.MoneoUI = (function () {
     /* 'public' : même en-tête sur les pages publiques hors landing (pages légales), avec des liens vers la landing */
     if (active === 'home' || active === 'public') {
       const pre = active === 'public' ? 'index.html' : '';
-      const links = [[pre + '#app', "L'app"], [pre + '#marches', 'Marchés'], [pre + '#parcours', 'Parcours'], [pre + '#offres', 'Offres'], [pre + '#faq', 'FAQ'], ['blog/', 'Blog']];
+      const links = [[pre + '#app', "L'app"], [pre + '#marches', 'Marchés'], [pre + '#parcours', 'Parcours'], ['cours/', 'Cours'], ['blog/', 'Blog'], [pre + '#offres', 'Offres'], [pre + '#faq', 'FAQ']];
       const right = `<a href="connexion.html">Se connecter</a><a class="btn btn-dark liquid" href="connexion.html?mode=signup">Essayer gratuitement</a>`;
       host.innerHTML = `<header class="topnav topnav-sticky"><div class="container"><div class="topnav-inner">
         ${brand()}

@@ -400,3 +400,13 @@
 .faq-side { gap: 14px; }
 .faq-side .btn { margin-top: 10px; }
 .lx-climber { display: none; }
+
+/* Parcours : chapitres cliquables et accès au catalogue public des cours */
+.lx-chapters li { position: relative; }
+.lx-chapters .t b a { color: inherit; }
+.lx-chapters .t b a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.lx-chapters .t b a:hover { opacity: 1; }
+.lx-path-more { display: flex; align-items: center; justify-content: space-between; gap: 20px 32px; flex-wrap: wrap; padding: 8px 8px 0; }
+.lx-path-more p { margin: 0; font-size: 18px; line-height: 1.45; color: var(--ink-2); max-width: 520px; }
+.lx-path-links { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 640px) { .lx-path-more p { font-size: 16px; } .lx-path-links, .lx-path-links .btn { width: 100%; justify-content: center; } }

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="/">
-<title>La duration | Cours Moneo</title>
-<meta name="description" content="Comprendre la notion de duration. Estimer la variation de prix d'une obligation. Un cours de 4 minutes avec un exemple et un quiz.">
+<title>La duration : le cours en 4 min | Moneo</title>
+<meta name="description" content="La duration mesure la durée de vie moyenne des flux d'une obligation (coupons et remboursement), pondérée par leur valeur actuelle. Cours de 4 min avec quiz.">
 <link rel="canonical" href="https://xn--mono-dpa.com/cours/206-la-duration">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Moneo">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="La duration | Cours Moneo">
-<meta property="og:description" content="Comprendre la notion de duration. Estimer la variation de prix d'une obligation. Un cours de 4 minutes avec un exemple et un quiz.">
+<meta property="og:title" content="La duration : le cours en 4 min | Moneo">
+<meta property="og:description" content="La duration mesure la durée de vie moyenne des flux d'une obligation (coupons et remboursement), pondérée par leur valeur actuelle. Cours de 4 min avec quiz.">
 <meta property="og:url" content="https://xn--mono-dpa.com/cours/206-la-duration">
 <meta property="og:image" content="https://xn--mono-dpa.com/assets/img/cours/06-obligation-coupons-3d.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,14 +23,14 @@
 <link rel="stylesheet" href="assets/css/blog.css">
 <script src="assets/js/theme.js"></script>
 <script src="assets/js/i18n.js"></script>
-<script type="application/ld+json">{"url":"https://xn--mono-dpa.com/cours/206-la-duration","educationalLevel":"Avancé","description":"Comprendre la notion de duration. Estimer la variation de prix d\u0027une obligation. Un cours de 4 minutes avec un exemple et un quiz.","@type":"LearningResource","timeRequired":"PT4M","teaches":["Comprendre la notion de duration","Estimer la variation de prix d\u0027une obligation"],"@context":"https://schema.org","name":"La duration","isAccessibleForFree":false,"provider":{"url":"https://xn--mono-dpa.com/","name":"Moneo","@type":"Organization"},"inLanguage":"fr","learningResourceType":"Cours"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","itemListElement":[{"position":1,"name":"Les cours","item":"https://xn--mono-dpa.com/cours/","@type":"ListItem"},{"position":2,"name":"Les obligations et les taux","item":"https://xn--mono-dpa.com/cours/#chapitre-11","@type":"ListItem"},{"position":3,"name":"La duration","item":"https://xn--mono-dpa.com/cours/206-la-duration","@type":"ListItem"}],"@type":"BreadcrumbList"}</script>
+<script type="application/ld+json">{"learningResourceType":"Cours","url":"https://xn--mono-dpa.com/cours/206-la-duration","timeRequired":"PT4M","@type":"LearningResource","publisher":{"url":"https://xn--mono-dpa.com/","name":"Moneo","@type":"Organization"},"teaches":["Comprendre la notion de duration","Estimer la variation de prix d\u0027une obligation"],"name":"La duration","about":[{"description":"Durée de vie moyenne actualisée des flux d\u0027une obligation.","name":"Duration","@type":"DefinedTerm"},{"description":"Variation du prix d\u0027une obligation pour une variation de taux donnée.","name":"Sensibilité","@type":"DefinedTerm"}],"description":"La duration mesure la durée de vie moyenne des flux d\u0027une obligation (coupons et remboursement), pondérée par leur valeur actuelle. Cours de 4 min avec quiz.","inLanguage":"fr","@context":"https://schema.org","isAccessibleForFree":false,"provider":{"url":"https://xn--mono-dpa.com/","name":"Moneo","@type":"Organization"},"educationalLevel":"Avancé","image":"https://xn--mono-dpa.com/assets/img/cours/06-obligation-coupons-3d.jpg","isPartOf":{"url":"https://xn--mono-dpa.com/cours/chapitre-11-les-obligations-et-les-taux","name":"Les obligations et les taux","@type":"Course"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","itemListElement":[{"position":1,"name":"Les cours","item":"https://xn--mono-dpa.com/cours/","@type":"ListItem"},{"position":2,"name":"Les obligations et les taux","item":"https://xn--mono-dpa.com/cours/chapitre-11-les-obligations-et-les-taux","@type":"ListItem"},{"position":3,"name":"La duration","item":"https://xn--mono-dpa.com/cours/206-la-duration","@type":"ListItem"}],"@type":"BreadcrumbList"}</script>
 </head>
 <body>
 <div id="header"></div><main class="blog-wrap">
-  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="cours/">Les cours</a><i aria-hidden="true"></i><a href="cours/#chapitre-11">Chapitre 11 : Les obligations et les taux</a></nav>
+  <nav class="crumbs" aria-label="Fil d'Ariane"><a href="cours/">Les cours</a><i aria-hidden="true"></i><a href="cours/chapitre-11-les-obligations-et-les-taux">Chapitre 11 : Les obligations et les taux</a></nav>
   <header class="pc-hero">
-    <img src="assets/img/cours/06-obligation-coupons-3d.jpg" alt="Illustration d'une obligation et de ses coupons" width="1600" height="1000">
+    <img src="assets/img/cours/06-obligation-coupons-3d.jpg" alt="Illustration d'une obligation et de ses coupons" width="1600" height="1000" fetchpriority="high">
     <div class="text">
       <div class="pc-chips"><span>Chapitre 11</span><span>Avancé</span><span>4 min</span><span>Premium</span></div>
       <h1>La duration</h1>
@@ -38,14 +38,31 @@
   </header>
   <div class="pc-grid">
     <div class="pc-side">
-      <section class="pc-block" aria-labelledby="sujet"><h2 id="sujet">De quoi parle ce cours</h2>
-        <p>La duration mesure la durée de vie moyenne des flux d'une obligation (coupons et remboursement), pondérée par leur valeur actuelle. Elle s'exprime en années. Pour une obligation sans coupon, la duration est égale à sa durée restante ; pour une obligation avec coupons, elle est un peu plus courte.</p>
-      </section>
       <section class="pc-block" aria-labelledby="objectifs"><h2 id="objectifs">Ce que tu vas apprendre</h2>
       <ul>
         <li>Comprendre la notion de duration</li>
         <li>Estimer la variation de prix d'une obligation</li>
       </ul></section>
+      <section class="pc-block" aria-labelledby="sujet"><h2 id="sujet">De quoi parle ce cours</h2>
+        <p>La duration mesure la durée de vie moyenne des flux d'une obligation (coupons et remboursement), pondérée par leur valeur actuelle. Elle s'exprime en années. Pour une obligation sans coupon, la duration est égale à sa durée restante ; pour une obligation avec coupons, elle est un peu plus courte.</p>
+        <p class="pc-more">La suite du cours et son exemple se lisent dans l'app.</p>
+      </section>
+      <section class="pc-block" aria-labelledby="retenir"><h2 id="retenir">À retenir</h2>
+      <ul>
+        <li>Duration = durée de vie moyenne pondérée des flux</li>
+        <li>Variation de prix ≈ − duration × variation des taux</li>
+        <li>Duration longue = forte sensibilité aux taux</li>
+      </ul></section>
+      <section class="pc-block pc-quiz" aria-labelledby="quiz"><h2 id="quiz">Teste-toi</h2>
+        <p class="q">Duration 5, taux +1 point. Variation approximative du prix ?</p>
+        <ol type="A">
+          <li>−1 %</li>
+          <li>+5 %</li>
+          <li>−5 %</li>
+        </ol>
+        <details><summary>Voir la réponse</summary><p><strong>Réponse C :</strong> −5 %. −5 × 1 % = −5 %.</p></details>
+        <p class="pc-more">Le quiz complet compte 3 questions et se fait dans l'app.</p>
+      </section>
       <section class="pc-block" aria-labelledby="mots"><h2 id="mots">Les mots à connaître</h2>
       <dl>
         <div><dt>Duration</dt><dd>Durée de vie moyenne actualisée des flux d'une obligation.</dd></div>
@@ -54,11 +71,37 @@
     </div>
     <div class="pc-side">
       <section class="pc-start"><h2>Suis ce cours dans l'app</h2>
-        <p>Le cours complet se lit en 4 minutes, avec un exemple concret et un quiz corrigé. Il fait partie de l'offre Premium.</p>
+        <p>Dans l'app, tu lis la suite du cours et son exemple, puis tu fais le quiz complet. Ce cours fait partie de l'offre Premium.</p>
         <a class="btn btn-green" href="connexion.html?mode=signup&amp;next=lecon.html%3Fl%3D206-la-duration" data-app="lecon.html?l=206-la-duration">Commencer ce cours</a>
       </section>
     </div>
   </div>
+  <section class="pc-block pc-siblings" aria-labelledby="chapitre"><h2 id="chapitre">Chapitre 11 : Les obligations et les taux</h2>
+    <p>Coupon, échéance, notation et courbe des taux : prêter à un État ou une entreprise.</p>
+    <ol>
+        <li value="201"><a href="cours/201-qu-est-ce-qu-une-obligation">Qu'est-ce qu'une obligation ?</a></li>
+        <li value="202"><a href="cours/202-nominal-coupon-et-echeance">Nominal, coupon et échéance</a></li>
+        <li value="203"><a href="cours/203-les-emetteurs-etats-et-entreprises">Les émetteurs : États et entreprises</a></li>
+        <li value="204"><a href="cours/204-le-prix-d-une-obligation-et-les-taux">Le prix d'une obligation et les taux</a></li>
+        <li value="205"><a href="cours/205-le-rendement-actuariel">Le rendement actuariel</a></li>
+        <li value="206" aria-current="page"><strong>La duration</strong></li>
+        <li value="207"><a href="cours/207-la-notation-financiere">La notation financière</a></li>
+        <li value="208"><a href="cours/208-investment-grade-et-high-yield">Investment grade et high yield</a></li>
+        <li value="209"><a href="cours/209-les-obligations-a-taux-variable">Les obligations à taux variable</a></li>
+        <li value="210"><a href="cours/210-les-obligations-indexees-sur-l-inflation">Les obligations indexées sur l'inflation</a></li>
+        <li value="211"><a href="cours/211-les-obligations-zero-coupon">Les obligations zéro coupon</a></li>
+        <li value="212"><a href="cours/212-la-courbe-des-taux">La courbe des taux</a></li>
+        <li value="213"><a href="cours/213-l-inversion-de-la-courbe-des-taux">L'inversion de la courbe des taux</a></li>
+        <li value="214"><a href="cours/214-le-spread-de-credit">Le spread de crédit</a></li>
+        <li value="215"><a href="cours/215-le-defaut-d-un-emetteur">Le défaut d'un émetteur</a></li>
+        <li value="216"><a href="cours/216-oat-bund-et-treasuries">OAT, Bund et Treasuries</a></li>
+        <li value="217"><a href="cours/217-les-obligations-convertibles">Les obligations convertibles</a></li>
+        <li value="218"><a href="cours/218-acheter-des-obligations-en-direct">Acheter des obligations en direct</a></li>
+        <li value="219"><a href="cours/219-les-obligations-vertes-et-durables">Les obligations vertes et durables</a></li>
+        <li value="220"><a href="cours/220-les-obligations-dans-un-portefeuille">Les obligations dans un portefeuille</a></li>
+    </ol>
+    <a class="link" href="cours/chapitre-11-les-obligations-et-les-taux">Voir le chapitre</a>
+  </section>
   <nav class="pc-nav" aria-label="Autres cours"><a href="cours/205-le-rendement-actuariel"><small>Cours précédent</small>Le rendement actuariel</a><a class="next" href="cours/207-la-notation-financiere"><small>Cours suivant</small>La notation financière</a></nav>
 </main><div id="footer"></div>
 <script src="assets/js/config.js"></script>

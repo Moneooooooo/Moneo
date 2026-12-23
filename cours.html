@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Cours | Moneo</title>
 <meta name="description" content="15 chapitres pour comprendre l'investissement, du budget à la stratégie. Chaque chapitre a un exemple concret, un résumé et un quiz corrigé.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -43,6 +44,8 @@
 <script>
 (function () {
   const U = MoneoUI, S = MoneoStore, D = MoneoData;
+  /* Sans compte, la liste des cours existe en version publique */
+  if (!S.user() && !location.search) { location.replace('cours/'); return; }
   if (!U.requireAuth()) return;
   U.header('cours'); U.footer();
   const params = new URLSearchParams(location.search);

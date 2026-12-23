@@ -206,6 +206,8 @@
   const lvHost = $('levels'), lvPanel = $('level-panel');
   const LV = D.NIVEAUX.map(n => ({ ...n, chapters: D.COURSES.filter(c => c.niveau === n.n) }));
   const dur = min => { const h = Math.floor(min / 60), m = min % 60; return (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : ''); };
+  /* Même règle que le script qui génère les pages cours/chapitre-N-titre */
+  const chapSlug = t => t.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   let lvActive = -1, lvTimer = 0, lvAuto = !reduced;
   lvHost.innerHTML = LV.map((l, i) => `<button type="button" class="lx-level" role="tab" data-i="${i}" aria-selected="false"><span class="mono">Niveau ${l.n}</span><span class="lx-level-body"><b>${U.esc(l.title)}</b><small>${l.chapters.length} chapitres</small></span><i class="lx-level-timer" aria-hidden="true"></i></button>`).join('');
   const lvBtns = [...lvHost.querySelectorAll('.lx-level')];
@@ -214,7 +216,7 @@
     const l = LV[i], nFree = l.chapters.filter(c => c.free).length, free = nFree > 0;
     lvBtns.forEach((b, k) => { b.classList.toggle('active', k === i); b.classList.toggle('past', k < i); b.setAttribute('aria-selected', k === i); b.classList.remove('timing'); });
     lvPanel.innerHTML = `<div class="lx-level-info"><span class="lx-level-num">0${l.n}</span><h3>${U.esc(l.title)}</h3><p>${U.esc(l.desc)}</p><div class="lx-level-tags"><span class="tag ${free ? 'free' : ''}">${nFree === l.chapters.length ? "Inclus dans l'offre gratuite" : nFree ? `${nFree} chapitres gratuits` : 'Premium'}</span><span class="tag plain">${l.chapters.reduce((s, c) => s + c.lessons.length, 0)} cours</span></div></div>
-      <ol class="lx-chapters">${l.chapters.map((c, k) => `<li style="--i:${k}"><span class="n">${c.chapter}</span><span class="t"><b>${U.esc(c.title)}</b><small>${U.esc(c.desc)}</small></span><span class="d">${c.lessons.length} cours</span></li>`).join('')}</ol>`;
+      <ol class="lx-chapters">${l.chapters.map((c, k) => `<li style="--i:${k}"><span class="n">${c.chapter}</span><span class="t"><b><a href="cours/chapitre-${c.chapter}-${chapSlug(c.title)}">${U.esc(c.title)}</a></b><small>${U.esc(c.desc)}</small></span><span class="d">${c.lessons.length} cours</span></li>`).join('')}</ol>`;
     if (lvAuto) { void lvBtns[i].offsetWidth; lvBtns[i].classList.add('timing'); }
   }
   /* Défilement automatique des niveaux tant que le visiteur n'a pas pris la main */
